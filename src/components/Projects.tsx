@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { projects, statusClass } from '../data/projects';
-import { Treeline } from './Forest';
 import { Metric } from './Metric';
 import { ProjectArt } from './ProjectArt';
 import { Reveal } from './Reveal';
@@ -88,7 +87,6 @@ export function Projects() {
 
   return (
     <section className="projects" id="projects">
-      <Treeline seed={11} />
       <div className="container">
         <SectionTitle index="02" label="Projects" title="Things I’ve built." />
 

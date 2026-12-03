@@ -20,6 +20,9 @@
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
   --pad: clamp(1.25rem, 4vw, 3.5rem);
   --nav-h: 5rem;
+  /* One gap between every section below the hero, so the page keeps an even beat. */
+  --section-y: clamp(3.25rem, 6vw, 5.25rem);
+  --treeline-h: clamp(110px, 13vw, 190px);
 }
 
 /* Surfaces: text, muted text, and rules follow the section's background. */
@@ -164,7 +167,7 @@ img {
 /* Treeline: rises out of the top edge of a forest-colored block. */
 .treeline {
   inset: auto 0 100% 0;
-  height: clamp(110px, 13vw, 190px);
+  height: var(--treeline-h);
   margin-bottom: -1px;
 }
 
@@ -590,7 +593,7 @@ img {
   white-space: nowrap;
 }
 .section-title {
-  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  margin-bottom: clamp(1.6rem, 3.2vw, 2.6rem);
 }
 .section-title h2 {
   margin: 0;
@@ -850,14 +853,14 @@ img {
    ========================================================================== */
 .about {
   position: relative;
-  padding: clamp(6rem, 12vw, 9rem) 0 clamp(12rem, 20vw, 17rem);
+  padding: var(--section-y) 0;
   background: var(--bg);
   color: var(--fg);
 }
 .about__grid {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
-  gap: clamp(2.5rem, 7vw, 7rem);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
   align-items: start;
 }
 .about__aside {
@@ -879,7 +882,7 @@ img {
   display: flex;
   align-items: flex-end;
   gap: 0.2rem;
-  margin-top: 3rem;
+  margin-top: 2rem;
   padding-left: 1.5rem;
   color: var(--forest);
   border-bottom: 1px solid var(--line);
@@ -889,7 +892,7 @@ img {
 .about__tree--md { height: 120px; margin-left: -0.6rem; }
 .about__tree--lg { height: 170px; margin-left: -0.8rem; }
 .about__body p {
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.35rem;
   color: #3e5446;
 }
 .about__body .lede {
@@ -899,14 +902,14 @@ img {
 .stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin-top: clamp(4rem, 8vw, 6rem);
+  margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
   border-top: 1px solid var(--line);
 }
 .stat {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 1.8rem 1.5rem 0 0;
+  padding: 1.3rem 1.5rem 0 0;
 }
 .stat + .stat {
   padding-left: 1.5rem;
@@ -942,7 +945,7 @@ img {
    ========================================================================== */
 .projects {
   position: relative;
-  padding: clamp(4rem, 8vw, 6rem) 0 clamp(6rem, 10vw, 9rem);
+  padding: var(--section-y) 0;
   background: var(--bg);
   color: var(--fg);
 }
@@ -952,7 +955,7 @@ img {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: clamp(1.25rem, 4vw, 3.5rem);
-  margin-top: clamp(2.5rem, 5vw, 4rem);
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
 }
 .slides:focus-visible {
   outline: 2px solid var(--tomato);
@@ -1073,8 +1076,8 @@ img {
 }
 .slide__points {
   display: grid;
-  gap: 0.55rem;
-  margin: 1.4rem 0 0;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0;
   padding: 0;
   list-style: none;
   font-size: 0.92rem;
@@ -1095,7 +1098,7 @@ img {
   background: var(--tomato);
 }
 .slide__cta {
-  margin-top: 1.8rem;
+  margin-top: 1.4rem;
 }
 
 /* Nothing but the stroke, level with the slide it advances. */
@@ -1136,7 +1139,7 @@ img {
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
-  margin-top: clamp(2.2rem, 4vw, 3rem);
+  margin-top: clamp(1.4rem, 2.8vw, 2.2rem);
 }
 .slides__dot {
   display: grid;
@@ -1174,7 +1177,7 @@ img {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+  margin: clamp(1.6rem, 3.2vw, 2.4rem) 0 0;
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -1357,13 +1360,13 @@ img {
    Skills
    ========================================================================== */
 .skills {
-  padding: clamp(6rem, 12vw, 9rem) 0;
+  padding: var(--section-y) 0;
   background: var(--bg);
   color: var(--fg);
 }
 .skills__intro {
   max-width: 34rem;
-  margin: -1.5rem 0 3.5rem;
+  margin: -0.75rem 0 2.25rem;
   font-weight: 300;
   color: var(--muted);
 }
@@ -1375,7 +1378,7 @@ img {
   grid-template-columns: minmax(10rem, 15rem) 1fr;
   gap: 1rem 2.5rem;
   align-items: baseline;
-  padding: 1.5rem 0 1.3rem;
+  padding: 1.15rem 0 1rem;
   border-top: 1px solid var(--line);
 }
 .skill-row:last-child {
@@ -1416,7 +1419,7 @@ img {
 }
 .skills__also {
   max-width: 46rem;
-  margin: 2rem 0 0;
+  margin: 1.5rem 0 0;
   font-size: 0.92rem;
   font-weight: 300;
   line-height: 1.6;
@@ -1440,7 +1443,7 @@ img {
    Journey (growing trees)
    ========================================================================== */
 .journey {
-  padding: clamp(6rem, 12vw, 9rem) 0;
+  padding: var(--section-y) 0;
   background: var(--oat-2);
   color: var(--fg);
 }
@@ -1455,7 +1458,7 @@ img {
   grid-template-columns: 5rem 11rem 1fr;
   gap: 1.5rem;
   align-items: end;
-  padding: 2.4rem 0 0;
+  padding: 1.75rem 0 0;
   border-bottom: 1px solid var(--line);
 }
 .milestone__tree {
@@ -1478,7 +1481,7 @@ img {
 }
 .milestone__body {
   align-self: start;
-  padding-bottom: 2.2rem;
+  padding-bottom: 1.6rem;
 }
 .milestone__body h3 {
   margin: 0;
@@ -1508,7 +1511,8 @@ img {
    Contact
    ========================================================================== */
 .contact {
-  padding: clamp(7rem, 13vw, 10rem) 0 clamp(13rem, 22vw, 18rem);
+  /* the only oversized gap left: the footer's treeline rises into it */
+  padding: var(--section-y) 0 calc(var(--treeline-h) + var(--section-y));
   background: var(--bg);
   color: var(--fg);
   text-align: center;
@@ -1521,7 +1525,7 @@ img {
 }
 .contact__text {
   max-width: 36rem;
-  margin: 0 auto 2.5rem;
+  margin: 0 auto 1.8rem;
   font-weight: 300;
   color: #3e5446;
 }
