@@ -1,0 +1,10 @@
+node_modules
+dist
+*.local
+*.tsbuildinfo
+
+# Resumes
+Sahith_Gullapalli_SWE.pdf
+sahith-resume-v2.pdf
+public/Sahith_Gullapalli_SWE.pdf
+.DS_Store
