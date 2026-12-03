@@ -1646,7 +1646,8 @@ img {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(0.5rem, 2.2vw, 2rem);
+  /* no gap: the fire's overlap does the spacing, tucking its stones in front of the others */
+  gap: 0;
   margin: clamp(0.25rem, 1vw, 0.75rem) 0 clamp(1.4rem, 2.6vw, 2.2rem);
   pointer-events: none;
 }
@@ -1654,8 +1655,12 @@ img {
   display: block;
   width: auto;
 }
+/* Depth. The fire is the near thing: biggest, lowest, and drawn over its neighbours. The
+   man and the fox are set back behind it — a little smaller, and standing higher up the
+   ground, which is how the eye reads farther away on a flat plane. */
 .camp__man {
-  height: var(--camp-h);
+  height: calc(var(--camp-h) * 0.9);
+  margin-bottom: calc(var(--camp-h) * 0.07);
 }
 
 /*
@@ -1666,13 +1671,16 @@ img {
  */
 .camp__fire {
   position: relative;
+  z-index: 1;
+  /* tucked in over the man's log and the fox's tail */
+  margin: 0 calc(var(--camp-h) * -0.08);
   --flame-line: 66%;
   /* The flicker goes on the pair, not the flame alone: brightening one half of a cut
      image would draw the cut. It also puts the firelight on the logs, which is right. */
   animation: flame-flicker 1.3s ease-in-out infinite;
 }
 .camp__pit {
-  height: calc(var(--camp-h) * 0.78);
+  height: calc(var(--camp-h) * 0.98);
   clip-path: inset(var(--flame-line) 0 0 0);
 }
 .camp__flame {
@@ -1706,7 +1714,8 @@ img {
  * sideways give would show up as the nose twitching.
  */
 .camp__fox {
-  height: calc(var(--camp-h) * 0.4);
+  height: calc(var(--camp-h) * 0.36);
+  margin-bottom: calc(var(--camp-h) * 0.07);
   transform-origin: 50% 100%;
   animation: fox-breathe 5s ease-in-out infinite;
 }
