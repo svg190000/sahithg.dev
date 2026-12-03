@@ -57,6 +57,14 @@ export function Contact() {
           </Reveal>
 
           <Reveal delay={340} className="contact__direct">
+            {/* Asleep on the gap the form leaves beside it. */}
+            <img
+              className="contact__fox"
+              src={`${import.meta.env.BASE_URL}props/scene/fox-sleeping.png`}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+            />
             <p className="contact__or">Or reach me directly</p>
             <a className="contact__email" href={`mailto:${profile.email}`}>
               {profile.email}

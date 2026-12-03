@@ -1613,6 +1613,26 @@ img {
 .contact__direct {
   align-self: end;
 }
+/*
+ * Breathing, from a single drawing. Scaling about the ground line does the anatomy for
+ * free: displacement grows with height above the origin, so the fox's back lifts while
+ * the head it has tucked down by its paws barely stirs. Width is left alone — any
+ * sideways give would show up as the nose twitching.
+ */
+.contact__fox {
+  display: block;
+  width: min(19rem, 100%);
+  height: auto;
+  margin-bottom: 0.75rem;
+  transform-origin: 50% 100%;
+  animation: fox-breathe 5s ease-in-out infinite;
+}
+@keyframes fox-breathe {
+  /* drawn out on the way in, slower still on the way back, the way sleep sounds */
+  0%, 100% { transform: scaleY(1); }
+  40% { transform: scaleY(1.018); }
+}
+
 .contact__or {
   margin: 0 0 1rem;
   font-size: 0.7rem;
