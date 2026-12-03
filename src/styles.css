@@ -23,6 +23,8 @@
   /* One gap between every section below the hero, so the page keeps an even beat. */
   --section-y: clamp(3.25rem, 6vw, 5.25rem);
   --treeline-h: clamp(110px, 13vw, 190px);
+  /* the tallest thing in the camp, kept just over the trees it is pitched against */
+  --camp-h: calc(var(--treeline-h) * 1.05);
 }
 
 /* Surfaces: text, muted text, and rules follow the section's background. */
@@ -1511,8 +1513,9 @@ img {
    Contact
    ========================================================================== */
 .contact {
-  /* the only oversized gap left: the footer's treeline rises into it */
-  padding: var(--section-y) 0 calc(var(--treeline-h) + var(--section-y));
+  /* the only oversized gap left: the treeline rises into it, and the camp stands on it */
+  position: relative;
+  padding: var(--section-y) 0 calc(var(--camp-h) + var(--section-y));
   background: var(--bg);
   color: var(--fg);
   text-align: center;
@@ -1525,7 +1528,7 @@ img {
 }
 .contact__text {
   max-width: 36rem;
-  margin: 0 auto 1.8rem;
+  margin: 0 auto 1.2rem;
   font-weight: 300;
   color: #3e5446;
 }
@@ -1556,21 +1559,24 @@ img {
   justify-content: center;
   flex-wrap: wrap;
   gap: 1rem;
-  margin-top: 3rem;
+  margin-top: 1.6rem;
 }
 
-.contact__grid {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: clamp(2.5rem, 6vw, 5rem);
-  margin-top: 1rem;
+/* The whole section runs down one centre line: address first, then the form for anyone
+   who would rather not leave the page. */
+.contact__direct {
+  margin-top: clamp(1.4rem, 3vw, 2.4rem);
+}
+.contact__draft {
+  max-width: 34rem;
+  margin: clamp(1.75rem, 3.5vw, 2.75rem) auto 0;
   text-align: left;
 }
 .composer {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
-  align-items: flex-start;
+  gap: 1rem;
+  align-items: center;
 }
 .field {
   display: flex;
@@ -1609,45 +1615,112 @@ img {
   font-size: 0.82rem;
   font-weight: 300;
   color: var(--muted);
+  text-align: center;
 }
-.contact__direct {
-  align-self: end;
-}
-/*
- * Breathing, from a single drawing. Scaling about the ground line does the anatomy for
- * free: displacement grows with height above the origin, so the fox's back lifts while
- * the head it has tucked down by its paws barely stirs. Width is left alone — any
- * sideways give would show up as the nose twitching.
- */
-.contact__fox {
-  display: block;
-  width: min(19rem, 100%);
-  height: auto;
-  margin-bottom: 0.75rem;
-  transform-origin: 50% 100%;
-  animation: fox-breathe 5s ease-in-out infinite;
-}
-@keyframes fox-breathe {
-  /* drawn out on the way in, slower still on the way back, the way sleep sounds */
-  0%, 100% { transform: scaleY(1); }
-  40% { transform: scaleY(1.018); }
-}
-
+/* A rule either side, so the form reads as the alternative rather than the main event. */
 .contact__or {
-  margin: 0 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1.6rem;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.contact__grid .contact__links {
-  justify-content: flex-start;
-  margin-top: 2rem;
+.contact__or::before,
+.contact__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
 }
 
-@media (max-width: 760px) {
-  .contact__grid { grid-template-columns: 1fr; }
+/* ==========================================================================
+   The camp
+   Pitched on the contact section's bottom edge, which is the same line the footer's
+   treeline grows out of — so everything here stands on the forest floor, in front of
+   the trees rather than above them.
+   ========================================================================== */
+.camp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* in front of the treeline, which belongs to the footer and so comes later */
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.25rem, 1.6vw, 1.75rem);
+  padding: 0 var(--pad);
+  pointer-events: none;
+}
+.camp img {
+  display: block;
+  width: auto;
+}
+.camp__man {
+  height: var(--camp-h);
+}
+
+/*
+ * The fire, drawn twice. --flame-line is where the flame leaves the logs: the lower copy
+ * keeps everything below it, the upper copy everything above, and the upper copy pivots
+ * about that very line. A transform displaces nothing at its own origin, so the cut
+ * stays invisible however far the tips lean, and the logs are never uncovered.
+ */
+.camp__fire {
+  position: relative;
+  --flame-line: 66%;
+  /* The flicker goes on the pair, not the flame alone: brightening one half of a cut
+     image would draw the cut. It also puts the firelight on the logs, which is right. */
+  animation: flame-flicker 1.3s ease-in-out infinite;
+}
+.camp__pit {
+  height: calc(var(--camp-h) * 0.78);
+  clip-path: inset(var(--flame-line) 0 0 0);
+}
+.camp__flame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 0 calc(100% - var(--flame-line)) 0);
+  transform-origin: 50% var(--flame-line);
+  /* a period that does not divide the flicker's, so the fire never repeats a move you
+     recognise */
+  animation: flame-sway 3.1s ease-in-out infinite;
+}
+@keyframes flame-sway {
+  0%, 100% { transform: skewX(-3.5deg) scaleY(0.97); }
+  30% { transform: skewX(2deg) scaleY(1.05); }
+  55% { transform: skewX(4deg) scaleY(0.99); }
+  78% { transform: skewX(-1deg) scaleY(1.03); }
+}
+@keyframes flame-flicker {
+  0%, 100% { filter: brightness(1); }
+  22% { filter: brightness(1.09); }
+  47% { filter: brightness(0.94); }
+  71% { filter: brightness(1.05); }
+}
+
+/*
+ * Breathing, from a single drawing. Scaling about the ground line does the anatomy for
+ * free: displacement grows with height above the origin, so the fox's back lifts while
+ * the head it has tucked down by its paws barely stirs. Width is left alone — any
+ * sideways give would show up as the nose twitching. The flip turns it to face the fire.
+ */
+.camp__fox {
+  height: calc(var(--camp-h) * 0.4);
+  transform-origin: 50% 100%;
+  animation: fox-breathe 5s ease-in-out infinite;
+}
+@keyframes fox-breathe {
+  /* drawn out on the way in, slower still on the way back, the way sleep sounds */
+  0%, 100% { transform: scaleX(-1) scaleY(1); }
+  40% { transform: scaleX(-1) scaleY(1.018); }
 }
 
 /* ==========================================================================
@@ -1780,8 +1853,6 @@ img {
   90% { transform: translateX(calc(90vw + 46px)); }
   92.8448%, 97.6293% { transform: translateX(calc(95.4545vw + 53.6364px)); }
   100% { transform: translateX(calc(100vw + 60px)); }
-}
-  to { transform: translateX(calc(100vw + 60px)); }
 }
 
 /* view as code */
