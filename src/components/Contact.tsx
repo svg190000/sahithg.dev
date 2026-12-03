@@ -28,6 +28,9 @@ export function Contact() {
             </>
           }
         />
+        <Reveal delay={140}>
+          <Camp />
+        </Reveal>
         <Reveal delay={200}>
           <p className="contact__text">
             I’m looking for software engineering roles where I can build and scale production systems. If you’re
@@ -76,8 +79,6 @@ export function Contact() {
           </form>
         </Reveal>
       </div>
-
-      <Camp />
     </section>
   );
 }

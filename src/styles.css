@@ -23,8 +23,6 @@
   /* One gap between every section below the hero, so the page keeps an even beat. */
   --section-y: clamp(3.25rem, 6vw, 5.25rem);
   --treeline-h: clamp(110px, 13vw, 190px);
-  /* the tallest thing in the camp, kept just over the trees it is pitched against */
-  --camp-h: calc(var(--treeline-h) * 1.05);
 }
 
 /* Surfaces: text, muted text, and rules follow the section's background. */
@@ -1513,9 +1511,8 @@ img {
    Contact
    ========================================================================== */
 .contact {
-  /* the only oversized gap left: the treeline rises into it, and the camp stands on it */
-  position: relative;
-  padding: var(--section-y) 0 calc(var(--camp-h) + var(--section-y));
+  /* the only oversized gap left: the footer's treeline rises into it */
+  padding: var(--section-y) 0 calc(var(--treeline-h) + var(--section-y));
   background: var(--bg);
   color: var(--fg);
   text-align: center;
@@ -1639,22 +1636,18 @@ img {
 
 /* ==========================================================================
    The camp
-   Pitched on the contact section's bottom edge, which is the same line the footer's
-   treeline grows out of — so everything here stands on the forest floor, in front of
-   the trees rather than above them.
+   A small scene of its own, sat between the heading and the words under it. It is not
+   part of the footer's forest, so it has no ground to share with it: the three props
+   simply stand on a common baseline.
    ========================================================================== */
 .camp {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  /* in front of the treeline, which belongs to the footer and so comes later */
-  z-index: 1;
+  /* the tallest thing in the camp; the fire and the fox are sized from it */
+  --camp-h: clamp(8.5rem, 17vw, 12rem);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(0.25rem, 1.6vw, 1.75rem);
-  padding: 0 var(--pad);
+  gap: clamp(0.5rem, 2.2vw, 2rem);
+  margin: clamp(0.25rem, 1vw, 0.75rem) 0 clamp(1.4rem, 2.6vw, 2.2rem);
   pointer-events: none;
 }
 .camp img {
@@ -1710,7 +1703,7 @@ img {
  * Breathing, from a single drawing. Scaling about the ground line does the anatomy for
  * free: displacement grows with height above the origin, so the fox's back lifts while
  * the head it has tucked down by its paws barely stirs. Width is left alone — any
- * sideways give would show up as the nose twitching. The flip turns it to face the fire.
+ * sideways give would show up as the nose twitching.
  */
 .camp__fox {
   height: calc(var(--camp-h) * 0.4);
@@ -1719,8 +1712,8 @@ img {
 }
 @keyframes fox-breathe {
   /* drawn out on the way in, slower still on the way back, the way sleep sounds */
-  0%, 100% { transform: scaleX(-1) scaleY(1); }
-  40% { transform: scaleX(-1) scaleY(1.018); }
+  0%, 100% { transform: scaleY(1); }
+  40% { transform: scaleY(1.018); }
 }
 
 /* ==========================================================================
