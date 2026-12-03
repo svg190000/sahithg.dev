@@ -1705,20 +1705,62 @@ img {
   aspect-ratio: 228 / 136;
   background-repeat: no-repeat;
   background-size: 1200% 100%;
-  animation: scamper 2.64s steps(12, jump-none) infinite;
+  /* 2.64s of running from the gif, plus 2s stood over whatever it just smelled */
+  --stride: 4.64s;
+  animation: scamper var(--stride) infinite;
 }
+/*
+ * The frames run at the gif's own 220ms except the sniff, frame 6, which holds. Each
+ * segment is one `steps()`, and its end keyframe carries the value of the *next* frame
+ * along, because a step never paints the value it is heading for. That is also why the
+ * last keyframe reads past the end of the strip: 109.0909% is a thirteenth frame that
+ * exists only as somewhere for the loop to turn over.
+ */
 @keyframes scamper {
-  to { background-position-x: 100%; }
+  /* 0.00s — frames 0 to 5, running */
+  0% { background-position-x: 0%; animation-timing-function: steps(6); }
+  /* 1.32s — frame 6, nose down */
+  28.4483% { background-position-x: 54.5455%; animation-timing-function: step-end; }
+  /* 3.54s — frames 7 to 11, off again */
+  76.2931% { background-position-x: 63.6364%; animation-timing-function: steps(5); }
+  100% { background-position-x: 109.0909%; }
 }
 
 .footer__fox {
   position: absolute;
   bottom: 0;
-  /* the run, and the ground it covers: one stride carries it a little over a body length */
-  animation: scamper 2.64s steps(12, jump-none) infinite, trot 48s linear infinite;
+  animation: scamper var(--stride) infinite, trot calc(var(--stride) * 10) linear infinite;
 }
+/*
+ * The ground the fox covers, paused wherever it stops to sniff. The walk is exactly ten
+ * strides long so the two animations stay in phase: each stride moves, holds still for
+ * the 2.2s the sprite spends nose-down, then moves again. The pairs of percentages are
+ * the start and end of one of those holds, carrying the same position so nothing creeps.
+ * Derived from the shape of `scamper` above — change the sniff and these need regenerating.
+ */
 @keyframes trot {
-  from { transform: translateX(-80px); }
+  0% { transform: translateX(-80px); }
+  2.8448%, 7.6293% { transform: translateX(calc(5.4545vw - 72.3636px)); }
+  10% { transform: translateX(calc(10vw - 66px)); }
+  12.8448%, 17.6293% { transform: translateX(calc(15.4545vw - 58.3636px)); }
+  20% { transform: translateX(calc(20vw - 52px)); }
+  22.8448%, 27.6293% { transform: translateX(calc(25.4545vw - 44.3636px)); }
+  30% { transform: translateX(calc(30vw - 38px)); }
+  32.8448%, 37.6293% { transform: translateX(calc(35.4545vw - 30.3636px)); }
+  40% { transform: translateX(calc(40vw - 24px)); }
+  42.8448%, 47.6293% { transform: translateX(calc(45.4545vw - 16.3636px)); }
+  50% { transform: translateX(calc(50vw - 10px)); }
+  52.8448%, 57.6293% { transform: translateX(calc(55.4545vw - 2.3636px)); }
+  60% { transform: translateX(calc(60vw + 4px)); }
+  62.8448%, 67.6293% { transform: translateX(calc(65.4545vw + 11.6364px)); }
+  70% { transform: translateX(calc(70vw + 18px)); }
+  72.8448%, 77.6293% { transform: translateX(calc(75.4545vw + 25.6364px)); }
+  80% { transform: translateX(calc(80vw + 32px)); }
+  82.8448%, 87.6293% { transform: translateX(calc(85.4545vw + 39.6364px)); }
+  90% { transform: translateX(calc(90vw + 46px)); }
+  92.8448%, 97.6293% { transform: translateX(calc(95.4545vw + 53.6364px)); }
+  100% { transform: translateX(calc(100vw + 60px)); }
+}
   to { transform: translateX(calc(100vw + 60px)); }
 }
 

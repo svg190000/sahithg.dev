@@ -2,6 +2,7 @@ node_modules
 dist
 *.local
 *.tsbuildinfo
+.venv
 
 # Resumes
 Sahith_Gullapalli_SWE.pdf
