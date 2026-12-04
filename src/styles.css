@@ -1577,86 +1577,375 @@ img {
 }
 
 /* ==========================================================================
-   Skills
+   Skills: a field guide in three chapters. Build is the forest slab; Understand and Protect
+   are oat cards under it. No levels, no bars: the notes and the projects are the proof.
    ========================================================================== */
 .skills {
   padding: var(--section-y) 0;
   background: var(--bg);
   color: var(--fg);
 }
-.skills__intro {
-  max-width: 34rem;
-  margin: -0.75rem 0 2.25rem;
-  font-weight: 300;
-  color: var(--muted);
-}
-.skill-list {
-  margin: 0;
-}
-.skill-row {
+.field-grid {
+  margin-top: clamp(1.25rem, 3vw, 2.2rem);
   display: grid;
-  grid-template-columns: minmax(10rem, 15rem) 1fr;
-  gap: 1rem 2.5rem;
-  align-items: baseline;
-  padding: 1.15rem 0 1rem;
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.8rem, 1.6vw, 1.1rem);
+  align-items: start;
 }
-.skill-row:last-child {
-  border-bottom: 1px solid var(--line);
+.guide--build {
+  grid-column: 1 / -1;
 }
-.skill-row dt {
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--tomato);
-}
-.skill-row__purpose {
-  display: block;
-  max-width: 15rem;
-  margin-top: 0.7rem;
-  font-size: 0.82rem;
-  font-weight: 300;
-  letter-spacing: 0;
-  text-transform: none;
-  line-height: 1.35;
-  color: var(--muted);
-}
-.skill-row dd {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1.5rem;
-  font-size: clamp(1.3rem, 2.2vw, 1.9rem);
-  font-weight: 300;
-  line-height: 1.3;
-}
-.skill-row dd span {
-  transition: color 0.3s;
-}
-.skill-row dd span:hover {
-  color: var(--tomato);
-}
-.skills__also {
-  max-width: 46rem;
-  margin: 1.5rem 0 0;
-  font-size: 0.92rem;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--muted);
-}
-.skills__also span {
-  margin-right: 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--oat-3);
+.guide {
+  min-width: 0;
 }
 
-@media (max-width: 640px) {
-  .skill-row { grid-template-columns: 1fr; }
-  .skill-row__purpose { max-width: none; margin-bottom: 0.3rem; }
+.field__card {
+  --ink: var(--forest-deep);
+  --ink-soft: #3e5446;
+  --kick: var(--tomato);
+  --chip-bg: rgba(30, 58, 43, 0.08);
+  --chip-line: transparent;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: clamp(1.2rem, 2.4vw, 1.8rem);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+.guide--build .field__card {
+  --ink: #f6f0e5;
+  --ink-soft: #f6f0e5;
+  --kick: #f6f0e5;
+  --chip-bg: transparent;
+  --chip-line: rgba(246, 240, 229, 0.6);
+  background-color: var(--forest);
+  border-color: var(--forest);
+}
+/* brighter, larger and a touch heavier on the green, as on the Sahasra card */
+.guide--build .field__kicker {
+  font-size: 0.78rem;
+}
+.guide--build .field__line {
+  font-size: 1.05rem;
+  font-weight: 400;
+}
+.guide--build .field__chips li {
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.guide--build .field__text {
+  font-weight: 400;
+  border-top-color: rgba(246, 240, 229, 0.3);
+}
+.guide--build .field__toggle {
+  font-size: 0.74rem;
+}
+.guide--build .field__echo {
+  color: #c4d0bd;
+}
+
+/* The border lights up, softly, when the card is under the pointer, when one of its tools is, or
+   (more faintly) when a tool in another chapter also belongs here. */
+.field__card:hover,
+.field__card:focus-within,
+.field__card.is-lit {
+  border-color: rgba(228, 71, 47, 0.62);
+  box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.1), 0 0 0 1px rgba(228, 71, 47, 0.2),
+    0 0 26px -6px rgba(228, 71, 47, 0.38);
+}
+.field__card.is-kin {
+  border-color: rgba(228, 71, 47, 0.34);
+  box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.1), 0 0 18px -8px rgba(228, 71, 47, 0.3);
+}
+
+.field__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.field__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--kick);
+}
+.field__echo {
+  color: var(--ink-soft);
+  font-weight: 600;
+  animation: field-echo 0.4s var(--ease) both;
+}
+.field__echo:empty {
+  display: none;
+}
+@keyframes field-echo {
+  from { opacity: 0; translate: -0.3rem 0; }
+}
+
+.ill {
+  flex: none;
+  width: clamp(2.8rem, 5vw, 3.8rem);
+  height: auto;
+  margin-top: -0.2rem;
+  color: var(--ink);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.ill__spark {
+  stroke: var(--tomato);
+}
+.ill__dot {
+  fill: var(--tomato);
+  stroke: none;
+}
+
+/* On entry the lines draw themselves, one after another. */
+.ill > * {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.ill__dot {
+  stroke-dasharray: none;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: 0.2;
+}
+.reveal.is-visible .ill > * {
+  animation: ill-draw 1.5s var(--ease) both;
+  animation-delay: calc(var(--delay, 0ms) + 0.35s + var(--n, 0) * 0.16s);
+}
+.reveal.is-visible .ill > :nth-child(2) { --n: 1; }
+.reveal.is-visible .ill > :nth-child(3) { --n: 2; }
+.reveal.is-visible .ill > :nth-child(4) { --n: 3; }
+.reveal.is-visible .ill > :nth-child(5) { --n: 4; }
+@keyframes ill-draw {
+  to { stroke-dashoffset: 0; }
+}
+.reveal.is-visible .ill__dot {
+  animation: ill-dot 0.7s var(--ease) both;
+  animation-delay: calc(var(--delay, 0ms) + 1.5s);
+}
+@keyframes ill-dot {
+  to { opacity: 1; scale: 1; stroke-dashoffset: 0; }
+}
+/* the flame breathes a little while its card is hovered */
+.field__card:hover .ill__spark:not(.ill__dot) {
+  animation: ill-breathe 2.4s ease-in-out infinite;
+}
+@keyframes ill-breathe {
+  50% { opacity: 0.55; }
+}
+
+.field__title {
+  margin: clamp(1.1rem, 2.4vw, 1.7rem) 0 0;
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  font-weight: 300;
+  line-height: 1.1;
+}
+.field__line {
+  margin: 0.6rem 0 0;
+  max-width: 34rem;
+  font-size: 0.95rem;
+  font-weight: 300;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.field__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: clamp(1rem, 2vw, 1.4rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.field__chips li {
+  padding: 0.38rem 0.75rem 0.3rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 2px;
+  background: var(--chip-bg);
+  font-size: 0.86rem;
+  line-height: 1.2;
+  cursor: default;
+  transition: color 0.3s var(--ease), border-color 0.3s var(--ease), background-color 0.3s var(--ease);
+}
+.field__chips li:hover {
+  border-color: var(--tomato);
+  background: rgba(228, 71, 47, 0.12);
+  color: var(--ink);
+}
+
+/* Field notes open down the card, not out of it. */
+.field__notes {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s var(--ease);
+}
+.field__notes > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.field__card.is-open .field__notes {
+  grid-template-rows: 1fr;
+}
+.field__text {
+  max-width: 44rem;
+  margin: clamp(1rem, 2vw, 1.4rem) 0 0;
+  padding-top: clamp(1rem, 2vw, 1.3rem);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  font-size: 0.98rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+.field__used {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1.1rem;
+  margin: 0.9rem 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+.field__card.is-open .field__text,
+.field__card.is-open .field__used {
+  opacity: 1;
+  transition-delay: 0.15s;
+}
+.field__used span {
+  color: var(--kick);
+}
+.field__used a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--tomato);
+  padding-bottom: 0.1rem;
+}
+.field__used a:hover {
+  color: var(--tomato);
+}
+
+.field__toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 0.7rem;
+  margin-top: clamp(0.9rem, 2vw, 1.3rem);
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.field__toggle:hover {
+  color: var(--ink);
+}
+.field__toggle:focus-visible {
+  outline: 2px solid var(--tomato);
+  outline-offset: 4px;
+}
+/* a plus that turns into a minus */
+.field__toggle i {
+  position: relative;
+  width: 0.8rem;
+  height: 0.8rem;
+  color: var(--tomato);
+}
+.field__toggle i::before,
+.field__toggle i::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  margin-top: -1px;
+  background: currentColor;
+  transition: transform 0.4s var(--ease);
+}
+.field__toggle i::after {
+  transform: rotate(90deg);
+}
+.field__card.is-open .field__toggle i::after {
+  transform: rotate(0);
+}
+
+.toolkit {
+  margin-top: clamp(0.8rem, 1.6vw, 1.1rem);
+  padding: clamp(1.1rem, 2vw, 1.4rem) clamp(1.2rem, 2.4vw, 1.7rem);
+  /* a shade up from the page (#efe7da), a shade under the cards (#f6f0e5) */
+  background-color: #f2ebdf;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.1), 0 24px 40px -28px rgba(20, 42, 31, 0.45);
+  transition: border-color 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+.toolkit:hover {
+  border-color: rgba(228, 71, 47, 0.62);
+  box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.1), 0 0 0 1px rgba(228, 71, 47, 0.2),
+    0 0 26px -6px rgba(228, 71, 47, 0.38);
+}
+.toolkit__label {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tomato);
+}
+.toolkit__list {
+  margin: 0.6rem 0 0;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #3e5446;
+}
+
+@media (max-width: 760px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ill > * {
+    stroke-dashoffset: 0;
+  }
+  .ill__dot {
+    opacity: 1;
+    scale: 1;
+  }
+  .reveal.is-visible .ill > *,
+  .reveal.is-visible .ill__dot,
+  .field__card:hover .ill__spark:not(.ill__dot) {
+    animation: none;
+  }
+  .field__notes,
+  .field__text,
+  .field__used {
+    transition: none;
+  }
 }
 
 /* ==========================================================================

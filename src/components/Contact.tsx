@@ -25,7 +25,7 @@ export function Contact() {
           label="Contact"
           title={
             <>
-              Let’s build something <em>together.</em>
+              Let’s grow something <em>together.</em>
             </>
           }
         />

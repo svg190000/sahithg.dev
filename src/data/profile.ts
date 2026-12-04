@@ -11,22 +11,75 @@ export const profile = {
   nowBuilding: 'Sahasra, a multi-tenant SaaS platform for temples',
 };
 
-/** Three groups, each with a line on what I actually use it for. The long tail lives in `alsoSkills`. */
-export const skills: { group: string; purpose: string; items: string[] }[] = [
+export type SkillChapter = {
+  id: 'build' | 'understand' | 'protect';
+  /** Short name, also what the "view as code" panel lists. */
+  group: string;
+  kicker: string;
+  headline: string;
+  purpose: string;
+  items: string[];
+  /** How I actually use these, shown when the chapter is opened. */
+  notes: string;
+  /** The projects that prove it, by slug. */
+  projects: string[];
+  /** Tools that also belong to another chapter, so hovering one can light the other. */
+  kin: Record<string, SkillChapter['id'][]>;
+};
+
+/**
+ * Three chapters of a field journal: what I build with, what I understand underneath it, and
+ * what I protect it with. No levels or percentages on purpose; the notes and projects are the proof.
+ */
+export const skills: SkillChapter[] = [
   {
-    group: 'Shipping products',
-    purpose: 'Full-stack delivery, from the first component to a deployed container',
+    id: 'build',
+    group: 'Build',
+    kicker: 'Application engineering',
+    headline: 'Building things that scale.',
+    purpose: 'From the first component to a deployed production system.',
     items: ['TypeScript', 'React', 'Node.js', 'Express', 'PostgreSQL', 'Supabase', 'Stripe API', 'Docker', 'Cloud Run'],
+    notes:
+      'Sahasra is where these come together: a React and TypeScript front end, a Node and Express API over Postgres on Supabase, Stripe for tenant payouts, and a Docker image running on Cloud Run. I like owning the whole path, from the component to the container.',
+    projects: ['sahasra'],
+    kin: {
+      PostgreSQL: ['understand', 'protect'],
+      Express: ['protect'],
+      Supabase: ['protect'],
+      'Stripe API': ['protect'],
+    },
   },
   {
-    group: 'Systems & fundamentals',
-    purpose: 'Concurrency, distribution, and the languages underneath them',
+    id: 'understand',
+    group: 'Understand',
+    kicker: 'Systems',
+    headline: 'Under the hood.',
+    purpose: 'The fundamentals behind reliable software.',
     items: ['Java', 'Python', 'SQL', 'Distributed Systems', 'Concurrency', 'Fault Tolerance', 'Multi-Tenant Architecture'],
+    notes:
+      'I learn a thing best by building the hard part by hand: a fault-tolerant server ring in Java with sockets and threads, and the tenancy rules behind Sahasra. Java carries the systems work; SQL and Python cover the data and the glue around it.',
+    projects: ['server-ring', 'sahasra'],
+    kin: {
+      Java: ['protect'],
+      SQL: ['build'],
+      'Multi-Tenant Architecture': ['build', 'protect'],
+    },
   },
   {
-    group: 'Security',
-    purpose: 'Defensive design while building, detection engineering in the lab',
+    id: 'protect',
+    group: 'Protect',
+    kicker: 'Security',
+    headline: 'Built to be secure.',
+    purpose: 'Defensive engineering, detection, and applied security.',
     items: ['Splunk', 'Sysmon', 'MITRE ATT&CK', 'Wireshark', 'RBAC', 'Applied Cryptography'],
+    notes:
+      'Security is part of the design, not a layer on top: tenant isolation enforced twice and role-based access in Sahasra, an authenticated, encrypted relay in Whisper Relay, and in Night Watch, endpoint telemetry flowing into Splunk with detections mapped to MITRE ATT&CK.',
+    projects: ['detection-lab', 'relay-chat', 'sahasra'],
+    kin: {
+      RBAC: ['build', 'understand'],
+      'Applied Cryptography': ['understand'],
+      Wireshark: ['understand'],
+    },
   },
 ];
 
