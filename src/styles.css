@@ -283,7 +283,8 @@ img {
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: clamp(0.5rem, 1.2vw, 1rem);
+  --nav-gap: clamp(0.5rem, 1.2vw, 1rem);
+  gap: var(--nav-gap);
   max-width: 100%;
   padding: 0.4rem 0.4rem 0.4rem 1.1rem;
   background: rgba(239, 231, 218, 0.62);
@@ -299,6 +300,36 @@ img {
 }
 .nav.is-scrolled .nav__bar {
   box-shadow: 0 14px 34px -22px rgba(20, 42, 31, 0.65);
+}
+/* "Open to work": the same breathing dot as the contact badge, always in view. Dot alone
+   where space is short; the words join it on wide screens. */
+.nav__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  /* the bar's own gap would leave it further from Résumé than Résumé is from Contact (0.6rem),
+     so take the difference back */
+  margin-left: calc(0.6rem - var(--nav-gap));
+  /* as tall as the link boxes beside it (their padding plus a 19px line) */
+  height: 2.27rem;
+  padding: 0 0.55rem;
+  border-radius: 2px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #1c6b40;
+  transition: background 0.3s;
+}
+.nav__status:hover { background: rgba(47, 158, 95, 0.12); }
+/* a lone dot is centred as it is; beside the words it follows the caps, as in the badge */
+.nav__status .avail__dot { top: 0; }
+.nav__status-text { display: none; }
+.nav.is-open .nav__status { opacity: 0; pointer-events: none; }
+@media (min-width: 1180px) {
+  .nav__status-text { display: inline; }
+  .nav__status { padding: 0.6rem 0.8rem 0.3rem 0.7rem; background: rgba(47, 158, 95, 0.1); }
+  .nav__status .avail__dot { top: -2px; }
 }
 .nav__rule {
   width: 1px;
@@ -514,6 +545,7 @@ img {
   .mega { display: none; }
   .nav__trigger svg { display: none; }
   .nav__toggle { display: block; }
+  .nav__status { margin-left: auto; }
   .nav.is-open .nav__bar {
     background: transparent;
     border-color: transparent;
@@ -1508,6 +1540,28 @@ img {
 }
 
 /* ==========================================================================
+   Card (see components/Card.tsx)
+   ========================================================================== */
+.card {
+  --card-pad: clamp(1.4rem, 3vw, 2.2rem);
+  padding: var(--card-pad);
+  background-color: #f6f0e5;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.1), 0 24px 40px -28px rgba(20, 42, 31, 0.45);
+}
+.card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+.card--art {
+  background-image: var(--card-art);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* ==========================================================================
    Contact
    ========================================================================== */
 .contact {
@@ -1529,12 +1583,46 @@ img {
   font-weight: 300;
   color: #3e5446;
 }
+/* Availability: a badge, not a caption — a pale green tag, square-cornered like the buttons, with a dot that breathes. */
+.avail {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: fit-content;
+  margin: 0 auto clamp(1.1rem, 2vw, 1.5rem);
+  /* Josefin sits high in its line box, so the top padding is the larger */
+  padding: 0.68rem 1.3rem 0.57rem 1.1rem;
+  background: rgba(47, 158, 95, 0.12);
+  border: 1px solid rgba(47, 158, 95, 0.5);
+  border-radius: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #1c6b40;
+}
+.avail__dot {
+  position: relative;
+  flex: none;
+  /* the padding above is lopsided to centre the caps; the dot is centred on the caps too */
+  top: -1px;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #2f9e5f;
+  animation: avail-ping 2.4s ease-out infinite;
+}
+@keyframes avail-ping {
+  0% { box-shadow: 0 0 0 0 rgba(47, 158, 95, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 0.75rem rgba(47, 158, 95, 0); }
+}
 .contact__email {
   position: relative;
   display: inline-block;
-  font-size: clamp(1.3rem, 3.4vw, 2.5rem);
+  /* sized to sit on one line in half the page; only a very narrow screen should break it */
+  font-size: clamp(1.05rem, 2.1vw, 1.7rem);
   font-weight: 600;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 .contact__email::after {
   content: '';
@@ -1559,27 +1647,83 @@ img {
   margin-top: 1.6rem;
 }
 
-/* The whole section runs down one centre line: address first, then the form for anyone
-   who would rather not leave the page. */
-.contact__direct {
-  margin-top: clamp(1.4rem, 3vw, 2.4rem);
-}
-.contact__draft {
-  max-width: 34rem;
-  margin: clamp(1.75rem, 3.5vw, 2.75rem) auto 0;
+.contact__grid {
+  display: grid;
+  /* the scene is the thing to look at, so it gets the wider lane */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: clamp(1.1rem, 2.2vw, 1.6rem);
+  margin-top: 0;
   text-align: left;
 }
+/* Both lanes run the full height of the row: each is a column its card fills, so whichever
+   is taller sets the height and the other's growing parts (the message box, the details
+   card) take up the slack. */
+.contact__grid > * {
+  display: flex;
+  flex-direction: column;
+}
+.contact__direct {
+  gap: clamp(1.1rem, 2.2vw, 1.6rem);
+}
+.contact__grid .composer {
+  flex: 1;
+}
+.contact__grid .contact__links {
+  justify-content: flex-end;
+}
+/* Direct details: a second card of the same make as the form and the scene above it,
+   with its contents set to the right. */
+.reach {
+  padding-block: 1.1rem;
+  text-align: right;
+  /* takes whatever height the form leaves it, with the details sat in the middle */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+}
+.reach .contact__or {
+  margin-bottom: 0.7rem;
+}
+.reach .contact__links {
+  margin-top: 1rem;
+}
+/*
+ * The form is a sheet of paper laid on the oat: a shade lighter than the page, ruled round
+ * with the same thin green line as everything else, and lifted by a flat offset shadow
+ * rather than a blur — printed, not glowing.
+ */
 .composer {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  align-items: center;
+  gap: 1.1rem;
+}
+.composer__title {
+  margin: 0 0 0.2rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.composer__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 1.1rem;
+}
+.composer .btn {
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.3rem;
 }
 .field {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  width: 100%;
+  min-width: 0;
 }
 .field span {
   font-size: 0.7rem;
@@ -1591,21 +1735,47 @@ img {
 .field input,
 .field textarea {
   width: 100%;
-  padding: 0.8rem 0;
+  padding: 1rem 1rem 0.85rem;
   font: inherit;
-  font-weight: 300;
+  font-size: 1rem;
+  font-weight: 400;
   color: var(--fg);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(30, 58, 43, 0.28);
+  border-radius: 2px;
+  box-shadow: inset 0 2px 3px rgba(20, 42, 31, 0.06);
   resize: vertical;
-  transition: border-color 0.3s;
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+.field input {
+  height: 3.4rem;
+}
+.field--grow {
+  flex: 1;
+}
+.field--grow textarea {
+  flex: 1;
+  resize: none;
+}
+.field textarea {
+  min-height: 8.5rem;
+  line-height: 1.5;
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  font-weight: 300;
+  color: rgba(93, 120, 101, 0.7);
+}
+.field input:hover,
+.field textarea:hover {
+  border-color: rgba(30, 58, 43, 0.5);
 }
 .field input:focus,
 .field textarea:focus {
   outline: none;
-  border-bottom-color: var(--tomato);
+  background: #fffdf8;
+  border-color: var(--tomato);
+  box-shadow: 0 0 0 3px rgba(228, 71, 47, 0.14);
 }
 .composer__note {
   margin: 0;
@@ -1613,54 +1783,66 @@ img {
   font-weight: 300;
   color: var(--muted);
   text-align: center;
+  /* two even lines when it has to wrap, not one line and a stray word */
+  text-wrap: balance;
 }
-/* A rule either side, so the form reads as the alternative rather than the main event. */
 .contact__or {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0 0 1.6rem;
+  margin: 0 0 1rem;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.contact__or::before,
-.contact__or::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line);
+
+@media (max-width: 760px) {
+  .contact__grid { grid-template-columns: 1fr; }
 }
 
 /* ==========================================================================
    The camp
-   A small scene of its own, sat between the heading and the words under it. It is not
+   A small scene of its own, sat over the direct-contact details. It is not
    part of the footer's forest, so it has no ground to share with it: the three props
    simply stand on a common baseline.
    ========================================================================== */
+/* The card: a cut of the painted clearing, framed like the form beside it. The camp stands
+   on its sand, and everything inside is sized from the card's own width so the composition
+   never changes, only its scale. */
+.camp-card {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1100 / 660;
+  flex: none;
+}
 .camp {
   /* the tallest thing in the camp; the fire and the fox are sized from it */
-  --camp-h: clamp(8.5rem, 17vw, 12rem);
+  --camp-h: 41cqw;
+  position: absolute;
+  left: 50%;
+  /* max-content: from left:50% the box would otherwise be squeezed into the right half */
+  width: max-content;
+  transform: translateX(-50%);
+  bottom: 7cqw;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  /* no gap: the fire's overlap does the spacing, tucking its stones in front of the others */
+  justify-content: flex-start;
+  /* spacing comes from the fire's own side margins */
   gap: 0;
-  margin: clamp(0.25rem, 1vw, 0.75rem) 0 clamp(1.4rem, 2.6vw, 2.2rem);
   pointer-events: none;
 }
 .camp img {
   display: block;
   width: auto;
 }
-/* Depth. The fire is the near thing: biggest, lowest, and drawn over its neighbours. The
-   man and the fox are set back behind it — a little smaller, and standing higher up the
-   ground, which is how the eye reads farther away on a flat plane. */
+/* Depth. The fire is the far thing: smaller, standing higher up the ground, and drawn
+   behind. The man and the fox are the near things — larger, on the lowest line, and drawn
+   over the edges of the stones. Higher up a flat plane is how the eye reads farther away. */
 .camp__man {
-  height: calc(var(--camp-h) * 0.9);
-  margin-bottom: calc(var(--camp-h) * 0.07);
+  position: relative;
+  z-index: 1;
+  height: var(--camp-h);
+  /* nudged up the ground, a step farther back than the fox */
+  margin-bottom: calc(var(--camp-h) * 0.06);
 }
 
 /*
@@ -1671,16 +1853,16 @@ img {
  */
 .camp__fire {
   position: relative;
-  z-index: 1;
-  /* tucked in over the man's log and the fox's tail */
-  margin: 0 calc(var(--camp-h) * -0.08);
+  z-index: 0;
+  /* set back and tucked in behind the fox's tail and the man's log */
+  margin: 0 calc(var(--camp-h) * -0.07) calc(var(--camp-h) * 0.1);
   --flame-line: 66%;
   /* The flicker goes on the pair, not the flame alone: brightening one half of a cut
      image would draw the cut. It also puts the firelight on the logs, which is right. */
-  animation: flame-flicker 1.3s ease-in-out infinite;
+  animation: flame-flicker 2.4s ease-in-out infinite;
 }
 .camp__pit {
-  height: calc(var(--camp-h) * 0.98);
+  height: calc(var(--camp-h) * 0.8);
   clip-path: inset(var(--flame-line) 0 0 0);
 }
 .camp__flame {
@@ -1692,7 +1874,7 @@ img {
   transform-origin: 50% var(--flame-line);
   /* a period that does not divide the flicker's, so the fire never repeats a move you
      recognise */
-  animation: flame-sway 3.1s ease-in-out infinite;
+  animation: flame-sway 5.7s ease-in-out infinite;
 }
 @keyframes flame-sway {
   0%, 100% { transform: skewX(-3.5deg) scaleY(0.97); }
@@ -1714,8 +1896,13 @@ img {
  * sideways give would show up as the nose twitching.
  */
 .camp__fox {
-  height: calc(var(--camp-h) * 0.36);
-  margin-bottom: calc(var(--camp-h) * 0.07);
+  position: relative;
+  z-index: 1;
+  height: calc(var(--camp-h) * 0.32);
+  /* up the ground a little, and eased back from the fire — the side margin pushes the fire
+     and the man along rather than the fox out of line with the column's edge, and stays
+     smaller than the overlap so its tail still rests on the stones */
+  margin: 0 calc(var(--camp-h) * 0.03) calc(var(--camp-h) * 0.045) 0;
   transform-origin: 50% 100%;
   animation: fox-breathe 5s ease-in-out infinite;
 }
