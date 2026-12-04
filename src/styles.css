@@ -342,7 +342,6 @@ img {
 /* a lone dot is centred as it is; beside the words it follows the caps, as in the badge */
 .nav__status .avail__dot { top: 0; }
 .nav__status-text { display: none; }
-.nav.is-open .nav__status { opacity: 0; pointer-events: none; }
 @media (min-width: 1180px) {
   .nav__status-text { display: inline; }
   .nav__status { padding: 0.6rem 0.8rem 0.3rem 0.7rem; background: rgba(47, 158, 95, 0.1); }
@@ -539,60 +538,148 @@ img {
 
 .nav__toggle {
   display: none;
-  width: 34px;
+  width: 20px;
   height: 22px;
   position: relative;
+  opacity: 0.7;
+  transition: opacity 0.3s;
 }
+.nav__toggle:hover { opacity: 1; }
 .nav__toggle span {
   position: absolute;
   left: 0;
   right: 0;
-  height: 1.5px;
+  height: 1px;
   background: currentColor;
   transition: transform 0.4s var(--ease), top 0.4s var(--ease);
 }
-.nav__toggle span:first-child { top: 6px; }
-.nav__toggle span:last-child { top: 15px; }
-.nav.is-open .nav__toggle span:first-child { top: 10px; transform: rotate(45deg); }
-.nav.is-open .nav__toggle span:last-child { top: 10px; transform: rotate(-45deg); }
+.nav__toggle span:first-child { top: 7px; }
+.nav__toggle span:last-child { top: 14px; }
+/* the cross is smaller than the bars it grows from, so it sits lighter in the corner */
+.nav.is-open .nav__toggle span:first-child { top: 10px; left: 2px; right: 2px; transform: rotate(45deg); }
+.nav.is-open .nav__toggle span:last-child { top: 10px; left: 2px; right: 2px; transform: rotate(-45deg); }
 
+/* The links sit in one list so the phone layout can fold it away. On desktop it vanishes and the
+   links stay in the bar's row as before. */
+.nav__list { display: contents; }
+.nav__scrim { display: none; }
+.nav__badge { display: none; }
+
+/* Phone and tablet: the bar itself grows downward. The same frosted strip, with the links
+   unfolding inside it below the wordmark and the toggle. The projects dropdown stays a desktop thing. */
 @media (max-width: 980px) {
-  .nav__bar { width: 100%; justify-content: space-between; }
+  .nav__bar {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 0;
+    transition: box-shadow 0.4s, background 0.5s var(--ease), border-color 0.4s;
+  }
+  /* a touch more body while open, so the links read over whatever is behind the glass */
+  .nav.is-open .nav__bar {
+    background: rgba(239, 231, 218, 0.8);
+    box-shadow: 0 24px 50px -28px rgba(20, 42, 31, 0.7);
+  }
   .nav__rule { display: none; }
   .mega { display: none; }
   .nav__trigger svg { display: none; }
-  .nav__toggle { display: block; }
-  .nav__status { margin-left: auto; }
-  .nav.is-open .nav__bar {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-    color: var(--oat);
-  }
-  .nav__links {
+  .nav__toggle { display: block; margin-right: 0.7rem; }
+  .nav__status { margin-left: auto; transition: opacity 0.3s, background 0.3s; }
+  .nav.is-open .nav__status { opacity: 0; pointer-events: none; }
+
+  /* clear, with no tint: it only catches a tap outside the open bar to close the menu */
+  .nav__scrim {
+    display: block;
     position: fixed;
     inset: 0;
     z-index: -1;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 0 var(--pad);
-    gap: 1.4rem;
-    background: var(--forest);
-    clip-path: inset(0 0 100% 0);
-    transition: clip-path 0.7s var(--ease-in-out);
+    visibility: hidden;
+    pointer-events: none;
   }
-  .nav.is-open .nav__links { clip-path: inset(0 0 0 0); }
+  .nav.is-open .nav__scrim {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* Opening is two beats: the drawer unfolds to its height, then the rows fade in. Closing runs
+     the other way: the rows fade out, then the drawer folds shut. The 0.25s on the way out is the
+     time the rows take to clear; on the way in the rows wait out the 0.5s unfold. */
+  .nav__links {
+    order: 1;
+    flex: 0 0 100%;
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.5s var(--ease-in-out) 0.25s, visibility 0s 0.75s;
+  }
+  .nav.is-open .nav__links {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 0.5s var(--ease-in-out), visibility 0s;
+  }
+  .nav__list {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 0.7rem 0 0;
+    /* The rows fade as one layer instead of one by one. Fading each row separately left every
+       row promoted to its own layer and dropped back to plain text when its fade ended, which
+       showed as a flicker; here the one layer is kept (will-change) so the text never re-renders.
+       out: clears quickly. */
+    opacity: 0;
+    will-change: opacity;
+    transition: opacity 0.22s var(--ease);
+  }
+  /* in: once the drawer is open, the rows fade in together */
+  .nav.is-open .nav__list {
+    opacity: 1;
+    transition: opacity 0.45s var(--ease) 0.4s;
+  }
   .nav__links button {
-    padding: 0;
-    font-size: 2.2rem;
+    display: flex;
+    align-items: baseline;
+    width: 100%;
+    padding: 0.8rem 0 0.6rem;
+    border-radius: 0;
+    font-size: 1.15rem;
     font-weight: 300;
-    letter-spacing: 0.04em;
-    color: var(--oat);
+    letter-spacing: 0.1em;
+    text-align: left;
+    transition: color 0.3s, background 0.3s;
   }
   .nav__links button:hover,
+  .nav__trigger.is-expanded:not(.is-active) { background: none; }
+  .nav__links button:hover { color: var(--tomato); }
   .nav__links button.is-active { background: none; color: var(--tomato); }
-  .nav__resume { margin: 1rem 0 0; padding: 0.8rem 1.4rem 0.62rem; }
+  /* "Open to work" leads the list, as the badge it is on desktop */
+  .nav__links button.nav__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: fit-content;
+    margin: 0.3rem 0 0.5rem;
+    padding: 0.55rem 0.9rem 0.42rem 0.75rem;
+    background: rgba(47, 158, 95, 0.12);
+    border: 1px solid rgba(47, 158, 95, 0.5);
+    border-radius: 2px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #1c6b40;
+  }
+  .nav__links button.nav__badge:hover { background: rgba(47, 158, 95, 0.2); color: #1c6b40; }
+  .nav__badge .avail__dot { top: 0; width: 0.6rem; height: 0.6rem; }
+  .nav__resume {
+    margin: 1.1rem 0 0.7rem;
+    padding: 0.95rem 1.4rem 0.75rem;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav__links, .nav__list, .nav__scrim { transition: none !important; }
+  .nav__list { opacity: 1; }
 }
 
 /* Section counter */
@@ -892,8 +979,12 @@ img {
 
 @media (max-width: 760px) {
   .hero__title { font-size: 17vw; }
-  .hero__sun { bottom: 30%; right: -12%; width: 64vw; }
+  /* On a phone the sun is smaller and sits lower, rising from behind the trees. It tops out
+     at about 28vh above the ground, and the content keeps 32vh clear below the buttons, so the
+     two can never meet whatever the screen height. */
+  .hero__sun { bottom: 12%; right: 6%; width: min(50vw, 24vh); }
   .hero__forest { height: 32vh; }
+  .hero__content { padding-bottom: 32vh; }
   .hero__ground { grid-template-columns: 1fr; }
 }
 
@@ -2298,17 +2389,20 @@ img {
   gap: clamp(1.1rem, 2.2vw, 1.6rem);
   margin-top: 0;
   text-align: left;
+  /* The form takes the left lane the full height; the scene and the details stack on the right.
+     On a phone the scene comes first, then the form, then the details. */
+  grid-template-areas: 'form scene' 'form reach';
+  grid-template-rows: auto 1fr;
 }
-/* Both lanes run the full height of the row: each is a column its card fills, so whichever
-   is taller sets the height and the other's growing parts (the message box, the details
-   card) take up the slack. */
+/* Each cell is a column its card fills, so whichever side is taller sets the height and the
+   other's growing parts (the message box, the details card) take up the slack. */
 .contact__grid > * {
   display: flex;
   flex-direction: column;
 }
-.contact__direct {
-  gap: clamp(1.1rem, 2.2vw, 1.6rem);
-}
+.contact__form { grid-area: form; }
+.contact__scene { grid-area: scene; }
+.contact__reach { grid-area: reach; }
 .contact__grid .composer {
   flex: 1;
 }
@@ -2440,7 +2534,11 @@ img {
 }
 
 @media (max-width: 760px) {
-  .contact__grid { grid-template-columns: 1fr; }
+  .contact__grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'scene' 'form' 'reach';
+    grid-template-rows: none;
+  }
 }
 
 /* ==========================================================================
