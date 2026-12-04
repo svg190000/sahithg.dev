@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { profile } from '../data/profile';
-import { Camp } from './Camp';
 import { Card } from './Card';
 import { Reveal } from './Reveal';
+import { SceneVideo } from './SceneVideo';
 import { SectionTitle } from './SectionTitle';
 
 export function Contact() {
@@ -85,8 +85,8 @@ export function Contact() {
           </Reveal>
 
           <Reveal delay={320} className="contact__direct">
-            <Card flush className="camp-card" art={`${import.meta.env.BASE_URL}props/scene/contact-card.webp`}>
-              <Camp />
+            <Card flush className="scene-card">
+              <SceneVideo />
             </Card>
             <Card className="reach">
               <p className="contact__or">Or reach me directly</p>
