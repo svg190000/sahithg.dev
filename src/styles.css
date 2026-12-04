@@ -1965,116 +1965,23 @@ img {
 }
 
 /* ==========================================================================
-   The camp
-   A small scene of its own, sat over the direct-contact details. It is not
-   part of the footer's forest, so it has no ground to share with it: the three props
-   simply stand on a common baseline.
+   The scene
+   A looping film of the camp, sat over the direct-contact details in a card framed like
+   the form beside it. The card takes the film's own 16:9, so nothing is cropped.
    ========================================================================== */
-/* The card: a cut of the painted clearing, framed like the form beside it. The camp stands
-   on its sand, and everything inside is sized from the card's own width so the composition
-   never changes, only its scale. */
-.camp-card {
-  position: relative;
-  container-type: inline-size;
-  aspect-ratio: 1100 / 660;
+.scene-card {
+  aspect-ratio: 16 / 9;
   flex: none;
+  /* the night's own colour, for the instant before the first frame arrives */
+  background-color: #1b2822;
 }
-.camp {
-  /* the tallest thing in the camp; the fire and the fox are sized from it */
-  --camp-h: 41cqw;
-  position: absolute;
-  left: 50%;
-  /* max-content: from left:50% the box would otherwise be squeezed into the right half */
-  width: max-content;
-  transform: translateX(-50%);
-  bottom: 7cqw;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  /* spacing comes from the fire's own side margins */
-  gap: 0;
-  pointer-events: none;
-}
-.camp img {
+.scene-card__video {
   display: block;
-  width: auto;
-}
-/* Depth. The fire is the far thing: smaller, standing higher up the ground, and drawn
-   behind. The man and the fox are the near things — larger, on the lowest line, and drawn
-   over the edges of the stones. Higher up a flat plane is how the eye reads farther away. */
-.camp__man {
-  position: relative;
-  z-index: 1;
-  height: var(--camp-h);
-  /* nudged up the ground, a step farther back than the fox */
-  margin-bottom: calc(var(--camp-h) * 0.06);
-}
-
-/*
- * The fire, drawn twice. --flame-line is where the flame leaves the logs: the lower copy
- * keeps everything below it, the upper copy everything above, and the upper copy pivots
- * about that very line. A transform displaces nothing at its own origin, so the cut
- * stays invisible however far the tips lean, and the logs are never uncovered.
- */
-.camp__fire {
-  position: relative;
-  z-index: 0;
-  /* set back and tucked in behind the fox's tail and the man's log */
-  margin: 0 calc(var(--camp-h) * -0.07) calc(var(--camp-h) * 0.1);
-  --flame-line: 66%;
-  /* The flicker goes on the pair, not the flame alone: brightening one half of a cut
-     image would draw the cut. It also puts the firelight on the logs, which is right. */
-  animation: flame-flicker 2.4s ease-in-out infinite;
-}
-.camp__pit {
-  height: calc(var(--camp-h) * 0.8);
-  clip-path: inset(var(--flame-line) 0 0 0);
-}
-.camp__flame {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
-  clip-path: inset(0 0 calc(100% - var(--flame-line)) 0);
-  transform-origin: 50% var(--flame-line);
-  /* a period that does not divide the flicker's, so the fire never repeats a move you
-     recognise */
-  animation: flame-sway 5.7s ease-in-out infinite;
-}
-@keyframes flame-sway {
-  0%, 100% { transform: skewX(-3.5deg) scaleY(0.97); }
-  30% { transform: skewX(2deg) scaleY(1.05); }
-  55% { transform: skewX(4deg) scaleY(0.99); }
-  78% { transform: skewX(-1deg) scaleY(1.03); }
-}
-@keyframes flame-flicker {
-  0%, 100% { filter: brightness(1); }
-  22% { filter: brightness(1.09); }
-  47% { filter: brightness(0.94); }
-  71% { filter: brightness(1.05); }
-}
-
-/*
- * Breathing, from a single drawing. Scaling about the ground line does the anatomy for
- * free: displacement grows with height above the origin, so the fox's back lifts while
- * the head it has tucked down by its paws barely stirs. Width is left alone — any
- * sideways give would show up as the nose twitching.
- */
-.camp__fox {
-  position: relative;
-  z-index: 1;
-  height: calc(var(--camp-h) * 0.32);
-  /* up the ground a little, and eased back from the fire — the side margin pushes the fire
-     and the man along rather than the fox out of line with the column's edge, and stays
-     smaller than the overlap so its tail still rests on the stones */
-  margin: 0 calc(var(--camp-h) * 0.03) calc(var(--camp-h) * 0.045) 0;
-  transform-origin: 50% 100%;
-  animation: fox-breathe 5s ease-in-out infinite;
-}
-@keyframes fox-breathe {
-  /* drawn out on the way in, slower still on the way back, the way sleep sounds */
-  0%, 100% { transform: scaleY(1); }
-  40% { transform: scaleY(1.018); }
+  object-fit: cover;
+  /* the film is not something to grab, pause or send to another screen */
+  pointer-events: none;
 }
 
 /* ==========================================================================
