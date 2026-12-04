@@ -62,8 +62,8 @@ export function Nav() {
       onKeyDown={(e) => e.key === 'Escape' && closeMega(0)}
     >
       <div className="nav__bar">
-        <Link to="/" className="wordmark" onClick={() => setOpen(false)}>
-          <strong>{profile.firstName}</strong> {profile.lastName}
+        <Link to="/" className="wordmark" aria-label={`${profile.firstName} ${profile.lastName}, home`} onClick={() => setOpen(false)}>
+          <strong>{profile.firstName}</strong>
         </Link>
 
         <span className="nav__rule" aria-hidden="true" />
@@ -102,6 +102,11 @@ export function Nav() {
             Résumé
           </a>
         </nav>
+
+        <button className="nav__status" onClick={() => go('contact')} aria-label="Open to opportunities. Get in touch.">
+          <span className="avail__dot" aria-hidden="true" />
+          <span className="nav__status-text">Open to work</span>
+        </button>
 
         <button className="nav__toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu">
           <span />

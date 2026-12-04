@@ -283,7 +283,8 @@ img {
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: clamp(0.5rem, 1.2vw, 1rem);
+  --nav-gap: clamp(0.5rem, 1.2vw, 1rem);
+  gap: var(--nav-gap);
   max-width: 100%;
   padding: 0.4rem 0.4rem 0.4rem 1.1rem;
   background: rgba(239, 231, 218, 0.62);
@@ -299,6 +300,36 @@ img {
 }
 .nav.is-scrolled .nav__bar {
   box-shadow: 0 14px 34px -22px rgba(20, 42, 31, 0.65);
+}
+/* "Open to work": the same breathing dot as the contact badge, always in view. Dot alone
+   where space is short; the words join it on wide screens. */
+.nav__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  /* the bar's own gap would leave it further from Résumé than Résumé is from Contact (0.6rem),
+     so take the difference back */
+  margin-left: calc(0.6rem - var(--nav-gap));
+  /* as tall as the link boxes beside it (their padding plus a 19px line) */
+  height: 2.27rem;
+  padding: 0 0.55rem;
+  border-radius: 2px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #1c6b40;
+  transition: background 0.3s;
+}
+.nav__status:hover { background: rgba(47, 158, 95, 0.12); }
+/* a lone dot is centred as it is; beside the words it follows the caps, as in the badge */
+.nav__status .avail__dot { top: 0; }
+.nav__status-text { display: none; }
+.nav.is-open .nav__status { opacity: 0; pointer-events: none; }
+@media (min-width: 1180px) {
+  .nav__status-text { display: inline; }
+  .nav__status { padding: 0.6rem 0.8rem 0.3rem 0.7rem; background: rgba(47, 158, 95, 0.1); }
+  .nav__status .avail__dot { top: -2px; }
 }
 .nav__rule {
   width: 1px;
@@ -514,6 +545,7 @@ img {
   .mega { display: none; }
   .nav__trigger svg { display: none; }
   .nav__toggle { display: block; }
+  .nav__status { margin-left: auto; }
   .nav.is-open .nav__bar {
     background: transparent;
     border-color: transparent;
@@ -1444,67 +1476,254 @@ img {
    ========================================================================== */
 .journey {
   padding: var(--section-y) 0;
-  background: var(--oat-2);
+  background: var(--oat);
   color: var(--fg);
 }
-.milestones {
+/* The journey as a tree on its side: see components/Journey.tsx. The trunk runs across the
+   middle with the cards hung off it above and below; on a narrow screen it stands up along
+   the left edge instead. It grows once, all together, when it scrolls into view. */
+.growth {
+  position: relative;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.growth__svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.growth__trunk,
+.growth__branch,
+.growth__to {
+  fill: none;
+  stroke: var(--forest);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.growth__trunk {
+  stroke-width: 5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.growth.is-grown .growth__trunk {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--grow) cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+.growth__seed {
+  fill: var(--forest);
+}
+/* the part of the trunk still to come: dots, in the order they will grow */
+.growth__to {
+  stroke: var(--moss);
+  stroke-width: 3;
+  stroke-dasharray: 0.5 9;
+  opacity: 0;
+}
+.growth.is-grown .growth__to {
+  opacity: 1;
+  transition: opacity 0.9s var(--ease) calc(var(--grow) * 0.75);
+}
+/* each branch opens as the trunk reaches it: --d is how long that takes */
+.growth__branch {
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.growth.is-grown .growth__branch {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.8s var(--ease) var(--d);
+}
+.growth__leaf {
+  fill: var(--moss);
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  transform: scale(0.001);
+}
+.growth__leaf--small {
+  fill: #7e9886;
+}
+.growth.is-grown .growth__leaf {
+  transform: scale(1);
+  transition: transform 0.7s var(--ease) calc(var(--d) + 0.45s);
+}
+.growth.is-grown .growth__leaf--small {
+  transition-delay: calc(var(--d) + 0.6s);
+}
+.growth__bud {
+  fill: var(--forest);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.001);
+}
+.growth.is-grown .growth__bud {
+  transform: scale(1);
+  transition: transform 0.5s var(--ease) var(--d);
+}
+.growth__node--now .growth__branch {
+  stroke: var(--tomato);
+}
+.growth__node--now .growth__bud {
+  fill: var(--tomato);
+}
+.growth__ping {
+  fill: var(--tomato);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.growth.is-grown .growth__node--now .growth__ping {
+  animation: bud-ping 2.4s ease-out calc(var(--d) + 0.8s) infinite;
+}
+@keyframes bud-ping {
+  0% { opacity: 0.45; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.6); }
+}
+/* what is still to come: a bud not yet open, on a dotted line */
+.growth__node--next .growth__branch {
+  stroke: var(--moss);
+  stroke-width: 2.5;
+  stroke-dasharray: 0.5 8;
+  stroke-dashoffset: 0;
+  opacity: 0;
+}
+.growth.is-grown .growth__node--next .growth__branch {
+  opacity: 1;
+  transition: opacity 0.9s var(--ease) calc(var(--d) + 0.4s);
+}
+.growth__node--next .growth__bud {
+  fill: var(--oat);
+  stroke: var(--moss);
+  stroke-width: 2.5;
+}
+
+/* Wide: twenty columns across, cards above the trunk on the even rows' side and below on
+   the odd, each centred on its branch (--col is where it starts). */
+.growth__items {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  grid-template-rows: auto clamp(4.5rem, 8vw, 6.5rem) auto;
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.milestone {
-  position: relative;
-  display: grid;
-  grid-template-columns: 5rem 11rem 1fr;
-  gap: 1.5rem;
-  align-items: end;
-  padding: 1.75rem 0 0;
-  border-bottom: 1px solid var(--line);
-}
-.milestone__tree {
+.growth__item {
+  --rise: 18px;
+  grid-column: var(--col) / span 6;
+  grid-row: 1;
   align-self: end;
-  justify-self: center;
-  height: calc(64px + var(--grow) * 26px);
-  color: var(--forest);
+  opacity: 0;
+  transform: translateY(var(--rise));
 }
-.milestone__tree .tree {
+.growth__item:nth-child(even) {
+  --rise: -18px;
+  grid-row: 3;
+  align-self: start;
+}
+.growth.is-grown .growth__item {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.9s var(--ease) calc(var(--d) + 0.3s), transform 1s var(--ease) calc(var(--d) + 0.3s);
+}
+.growth__spine {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.growth .growth__card {
+  --card-pad: clamp(1.1rem, 1.8vw, 1.5rem);
   height: 100%;
 }
-.milestone__when {
-  align-self: start;
-  padding-top: 0.5rem;
-  font-size: 0.76rem;
+.growth__item--next .growth__card {
+  background-color: rgba(246, 240, 229, 0.55);
+  border-style: dashed;
+  box-shadow: none;
+}
+.growth__when {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--tomato);
 }
-.milestone__body {
-  align-self: start;
-  padding-bottom: 1.6rem;
+.growth__tag {
+  padding: 0.28rem 0.5rem 0.14rem;
+  border-radius: 2px;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  background: var(--tomato);
+  color: var(--oat);
 }
-.milestone__body h3 {
+.growth__item--next .growth__tag {
+  background: none;
+  border: 1px solid var(--moss);
+  color: var(--moss);
+}
+.growth__card h3 {
   margin: 0;
-  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.2;
 }
-.milestone__place {
-  margin: 0.35rem 0 0.8rem;
+.growth__place {
+  margin: 0.3rem 0 0.7rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--moss);
 }
-.milestone__body p:last-child {
+.growth__note {
   margin: 0;
-  max-width: 40rem;
+  font-size: 0.95rem;
   font-weight: 300;
   color: #3e5446;
 }
 
-@media (max-width: 760px) {
-  .milestone { grid-template-columns: 3.5rem 1fr; }
-  .milestone__tree { grid-row: span 2; }
-  .milestone__when { padding-top: 0; }
+/* Narrow: the trunk stands along the left edge and the cards stack to its right. */
+@media (max-width: 900px) {
+  .growth__items {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    padding-left: 2.4rem;
+  }
+  .growth__item,
+  .growth__item:nth-child(even) {
+    --rise: 22px;
+    align-self: stretch;
+  }
+  .growth__spine {
+    display: none;
+  }
+  .growth .growth__card {
+    height: auto;
+  }
+}
+
+/* ==========================================================================
+   Card (see components/Card.tsx)
+   ========================================================================== */
+.card {
+  --card-pad: clamp(1.4rem, 3vw, 2.2rem);
+  padding: var(--card-pad);
+  background-color: #f6f0e5;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.1), 0 24px 40px -28px rgba(20, 42, 31, 0.45);
+}
+.card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+.card--art {
+  background-image: var(--card-art);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 /* ==========================================================================
@@ -1525,16 +1744,50 @@ img {
 }
 .contact__text {
   max-width: 36rem;
-  margin: 0 auto 1.8rem;
+  margin: 0 auto 1.2rem;
   font-weight: 300;
   color: #3e5446;
+}
+/* Availability: a badge, not a caption — a pale green tag, square-cornered like the buttons, with a dot that breathes. */
+.avail {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: fit-content;
+  margin: 0 auto clamp(1.1rem, 2vw, 1.5rem);
+  /* Josefin sits high in its line box, so the top padding is the larger */
+  padding: 0.68rem 1.3rem 0.57rem 1.1rem;
+  background: rgba(47, 158, 95, 0.12);
+  border: 1px solid rgba(47, 158, 95, 0.5);
+  border-radius: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #1c6b40;
+}
+.avail__dot {
+  position: relative;
+  flex: none;
+  /* the padding above is lopsided to centre the caps; the dot is centred on the caps too */
+  top: -1px;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #2f9e5f;
+  animation: avail-ping 2.4s ease-out infinite;
+}
+@keyframes avail-ping {
+  0% { box-shadow: 0 0 0 0 rgba(47, 158, 95, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 0.75rem rgba(47, 158, 95, 0); }
 }
 .contact__email {
   position: relative;
   display: inline-block;
-  font-size: clamp(1.3rem, 3.4vw, 2.5rem);
+  /* sized to sit on one line in half the page; only a very narrow screen should break it */
+  font-size: clamp(1.05rem, 2.1vw, 1.7rem);
   font-weight: 600;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 .contact__email::after {
   content: '';
@@ -1556,27 +1809,86 @@ img {
   justify-content: center;
   flex-wrap: wrap;
   gap: 1rem;
-  margin-top: 3rem;
+  margin-top: 1.6rem;
 }
 
 .contact__grid {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: clamp(2.5rem, 6vw, 5rem);
-  margin-top: 1rem;
+  /* the scene is the thing to look at, so it gets the wider lane */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: clamp(1.1rem, 2.2vw, 1.6rem);
+  margin-top: 0;
   text-align: left;
 }
+/* Both lanes run the full height of the row: each is a column its card fills, so whichever
+   is taller sets the height and the other's growing parts (the message box, the details
+   card) take up the slack. */
+.contact__grid > * {
+  display: flex;
+  flex-direction: column;
+}
+.contact__direct {
+  gap: clamp(1.1rem, 2.2vw, 1.6rem);
+}
+.contact__grid .composer {
+  flex: 1;
+}
+.contact__grid .contact__links {
+  justify-content: flex-end;
+}
+/* Direct details: a second card of the same make as the form and the scene above it,
+   with its contents set to the right. */
+.reach {
+  padding-block: 1.1rem;
+  text-align: right;
+  /* takes whatever height the form leaves it, with the details sat in the middle */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+}
+.reach .contact__or {
+  margin-bottom: 0.7rem;
+}
+.reach .contact__links {
+  margin-top: 1rem;
+}
+/*
+ * The form is a sheet of paper laid on the oat: a shade lighter than the page, ruled round
+ * with the same thin green line as everything else, and lifted by a flat offset shadow
+ * rather than a blur — printed, not glowing.
+ */
 .composer {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
-  align-items: flex-start;
+  gap: 1.1rem;
+}
+.composer__title {
+  margin: 0 0 0.2rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.composer__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 1.1rem;
+}
+.composer .btn {
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.3rem;
 }
 .field {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  width: 100%;
+  min-width: 0;
 }
 .field span {
   font-size: 0.7rem;
@@ -1588,30 +1900,56 @@ img {
 .field input,
 .field textarea {
   width: 100%;
-  padding: 0.8rem 0;
+  padding: 1rem 1rem 0.85rem;
   font: inherit;
-  font-weight: 300;
+  font-size: 1rem;
+  font-weight: 400;
   color: var(--fg);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(30, 58, 43, 0.28);
+  border-radius: 2px;
+  box-shadow: inset 0 2px 3px rgba(20, 42, 31, 0.06);
   resize: vertical;
-  transition: border-color 0.3s;
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+.field input {
+  height: 3.4rem;
+}
+.field--grow {
+  flex: 1;
+}
+.field--grow textarea {
+  flex: 1;
+  resize: none;
+}
+.field textarea {
+  min-height: 8.5rem;
+  line-height: 1.5;
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  font-weight: 300;
+  color: rgba(93, 120, 101, 0.7);
+}
+.field input:hover,
+.field textarea:hover {
+  border-color: rgba(30, 58, 43, 0.5);
 }
 .field input:focus,
 .field textarea:focus {
   outline: none;
-  border-bottom-color: var(--tomato);
+  background: #fffdf8;
+  border-color: var(--tomato);
+  box-shadow: 0 0 0 3px rgba(228, 71, 47, 0.14);
 }
 .composer__note {
   margin: 0;
   font-size: 0.82rem;
   font-weight: 300;
   color: var(--muted);
-}
-.contact__direct {
-  align-self: end;
+  text-align: center;
+  /* two even lines when it has to wrap, not one line and a stray word */
+  text-wrap: balance;
 }
 .contact__or {
   margin: 0 0 1rem;
@@ -1621,13 +1959,122 @@ img {
   text-transform: uppercase;
   color: var(--muted);
 }
-.contact__grid .contact__links {
-  justify-content: flex-start;
-  margin-top: 2rem;
-}
 
 @media (max-width: 760px) {
   .contact__grid { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   The camp
+   A small scene of its own, sat over the direct-contact details. It is not
+   part of the footer's forest, so it has no ground to share with it: the three props
+   simply stand on a common baseline.
+   ========================================================================== */
+/* The card: a cut of the painted clearing, framed like the form beside it. The camp stands
+   on its sand, and everything inside is sized from the card's own width so the composition
+   never changes, only its scale. */
+.camp-card {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1100 / 660;
+  flex: none;
+}
+.camp {
+  /* the tallest thing in the camp; the fire and the fox are sized from it */
+  --camp-h: 41cqw;
+  position: absolute;
+  left: 50%;
+  /* max-content: from left:50% the box would otherwise be squeezed into the right half */
+  width: max-content;
+  transform: translateX(-50%);
+  bottom: 7cqw;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  /* spacing comes from the fire's own side margins */
+  gap: 0;
+  pointer-events: none;
+}
+.camp img {
+  display: block;
+  width: auto;
+}
+/* Depth. The fire is the far thing: smaller, standing higher up the ground, and drawn
+   behind. The man and the fox are the near things — larger, on the lowest line, and drawn
+   over the edges of the stones. Higher up a flat plane is how the eye reads farther away. */
+.camp__man {
+  position: relative;
+  z-index: 1;
+  height: var(--camp-h);
+  /* nudged up the ground, a step farther back than the fox */
+  margin-bottom: calc(var(--camp-h) * 0.06);
+}
+
+/*
+ * The fire, drawn twice. --flame-line is where the flame leaves the logs: the lower copy
+ * keeps everything below it, the upper copy everything above, and the upper copy pivots
+ * about that very line. A transform displaces nothing at its own origin, so the cut
+ * stays invisible however far the tips lean, and the logs are never uncovered.
+ */
+.camp__fire {
+  position: relative;
+  z-index: 0;
+  /* set back and tucked in behind the fox's tail and the man's log */
+  margin: 0 calc(var(--camp-h) * -0.07) calc(var(--camp-h) * 0.1);
+  --flame-line: 66%;
+  /* The flicker goes on the pair, not the flame alone: brightening one half of a cut
+     image would draw the cut. It also puts the firelight on the logs, which is right. */
+  animation: flame-flicker 2.4s ease-in-out infinite;
+}
+.camp__pit {
+  height: calc(var(--camp-h) * 0.8);
+  clip-path: inset(var(--flame-line) 0 0 0);
+}
+.camp__flame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 0 calc(100% - var(--flame-line)) 0);
+  transform-origin: 50% var(--flame-line);
+  /* a period that does not divide the flicker's, so the fire never repeats a move you
+     recognise */
+  animation: flame-sway 5.7s ease-in-out infinite;
+}
+@keyframes flame-sway {
+  0%, 100% { transform: skewX(-3.5deg) scaleY(0.97); }
+  30% { transform: skewX(2deg) scaleY(1.05); }
+  55% { transform: skewX(4deg) scaleY(0.99); }
+  78% { transform: skewX(-1deg) scaleY(1.03); }
+}
+@keyframes flame-flicker {
+  0%, 100% { filter: brightness(1); }
+  22% { filter: brightness(1.09); }
+  47% { filter: brightness(0.94); }
+  71% { filter: brightness(1.05); }
+}
+
+/*
+ * Breathing, from a single drawing. Scaling about the ground line does the anatomy for
+ * free: displacement grows with height above the origin, so the fox's back lifts while
+ * the head it has tucked down by its paws barely stirs. Width is left alone — any
+ * sideways give would show up as the nose twitching.
+ */
+.camp__fox {
+  position: relative;
+  z-index: 1;
+  height: calc(var(--camp-h) * 0.32);
+  /* up the ground a little, and eased back from the fire — the side margin pushes the fire
+     and the man along rather than the fox out of line with the column's edge, and stays
+     smaller than the overlap so its tail still rests on the stones */
+  margin: 0 calc(var(--camp-h) * 0.03) calc(var(--camp-h) * 0.045) 0;
+  transform-origin: 50% 100%;
+  animation: fox-breathe 5s ease-in-out infinite;
+}
+@keyframes fox-breathe {
+  /* drawn out on the way in, slower still on the way back, the way sleep sounds */
+  0%, 100% { transform: scaleY(1); }
+  40% { transform: scaleY(1.018); }
 }
 
 /* ==========================================================================
@@ -1705,21 +2152,61 @@ img {
   aspect-ratio: 228 / 136;
   background-repeat: no-repeat;
   background-size: 1200% 100%;
-  animation: scamper 2.64s steps(12, jump-none) infinite;
+  /* 2.64s of running from the gif, plus 2s stood over whatever it just smelled */
+  --stride: 4.64s;
+  animation: scamper var(--stride) infinite;
 }
+/*
+ * The frames run at the gif's own 220ms except the sniff, frame 6, which holds. Each
+ * segment is one `steps()`, and its end keyframe carries the value of the *next* frame
+ * along, because a step never paints the value it is heading for. That is also why the
+ * last keyframe reads past the end of the strip: 109.0909% is a thirteenth frame that
+ * exists only as somewhere for the loop to turn over.
+ */
 @keyframes scamper {
-  to { background-position-x: 100%; }
+  /* 0.00s — frames 0 to 5, running */
+  0% { background-position-x: 0%; animation-timing-function: steps(6); }
+  /* 1.32s — frame 6, nose down */
+  28.4483% { background-position-x: 54.5455%; animation-timing-function: step-end; }
+  /* 3.54s — frames 7 to 11, off again */
+  76.2931% { background-position-x: 63.6364%; animation-timing-function: steps(5); }
+  100% { background-position-x: 109.0909%; }
 }
 
 .footer__fox {
   position: absolute;
   bottom: 0;
-  /* the run, and the ground it covers: one stride carries it a little over a body length */
-  animation: scamper 2.64s steps(12, jump-none) infinite, trot 48s linear infinite;
+  animation: scamper var(--stride) infinite, trot calc(var(--stride) * 10) linear infinite;
 }
+/*
+ * The ground the fox covers, paused wherever it stops to sniff. The walk is exactly ten
+ * strides long so the two animations stay in phase: each stride moves, holds still for
+ * the 2.2s the sprite spends nose-down, then moves again. The pairs of percentages are
+ * the start and end of one of those holds, carrying the same position so nothing creeps.
+ * Derived from the shape of `scamper` above — change the sniff and these need regenerating.
+ */
 @keyframes trot {
-  from { transform: translateX(-80px); }
-  to { transform: translateX(calc(100vw + 60px)); }
+  0% { transform: translateX(-80px); }
+  2.8448%, 7.6293% { transform: translateX(calc(5.4545vw - 72.3636px)); }
+  10% { transform: translateX(calc(10vw - 66px)); }
+  12.8448%, 17.6293% { transform: translateX(calc(15.4545vw - 58.3636px)); }
+  20% { transform: translateX(calc(20vw - 52px)); }
+  22.8448%, 27.6293% { transform: translateX(calc(25.4545vw - 44.3636px)); }
+  30% { transform: translateX(calc(30vw - 38px)); }
+  32.8448%, 37.6293% { transform: translateX(calc(35.4545vw - 30.3636px)); }
+  40% { transform: translateX(calc(40vw - 24px)); }
+  42.8448%, 47.6293% { transform: translateX(calc(45.4545vw - 16.3636px)); }
+  50% { transform: translateX(calc(50vw - 10px)); }
+  52.8448%, 57.6293% { transform: translateX(calc(55.4545vw - 2.3636px)); }
+  60% { transform: translateX(calc(60vw + 4px)); }
+  62.8448%, 67.6293% { transform: translateX(calc(65.4545vw + 11.6364px)); }
+  70% { transform: translateX(calc(70vw + 18px)); }
+  72.8448%, 77.6293% { transform: translateX(calc(75.4545vw + 25.6364px)); }
+  80% { transform: translateX(calc(80vw + 32px)); }
+  82.8448%, 87.6293% { transform: translateX(calc(85.4545vw + 39.6364px)); }
+  90% { transform: translateX(calc(90vw + 46px)); }
+  92.8448%, 97.6293% { transform: translateX(calc(95.4545vw + 53.6364px)); }
+  100% { transform: translateX(calc(100vw + 60px)); }
 }
 
 /* view as code */

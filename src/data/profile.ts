@@ -47,35 +47,47 @@ export const alsoSkills = [
   'C++',
 ];
 
-export const timeline: { when: string; title: string; place: string; note: string }[] = [
+/** Oldest first. `state` is where the tree has got to: grown, growing now, or still to come. */
+export const timeline: {
+  when: string;
+  title: string;
+  place: string;
+  note: string;
+  state: 'done' | 'now' | 'next';
+}[] = [
   {
     when: '2014 — Present',
     title: 'Volunteer & Member',
     place: 'Sai Durga Shiva Vishnu Mandir',
     note: 'Coordinated resources and scheduling for community events — including gatherings of 200+ attendees. The place that, years later, would inspire Sahasra.',
-  },
-  {
-    when: 'Dec 2023',
-    title: 'B.S. Computer Science',
-    place: 'The University of Texas at Dallas',
-    note: 'Where the fundamentals were forged: data structures, algorithms, object-oriented design, and far too many late nights in the ECS building.',
+    state: 'done',
   },
   {
     when: '2023 — 2025',
     title: 'Independent Cybersecurity Study',
     place: 'Google Cybersecurity Professional Certificate',
     note: 'Security frameworks, SIEM fundamentals, TCP/IP and OSI analysis, and the Linux command line — laying the groundwork for graduate study.',
+    state: 'done',
+  },
+  {
+    when: 'Dec 2023',
+    title: 'B.S. Computer Science',
+    place: 'The University of Texas at Dallas',
+    note: 'Where the fundamentals were forged: data structures, algorithms, object-oriented design, and far too many late nights in the ECS building.',
+    state: 'done',
   },
   {
     when: '2026 — Present',
     title: 'Founder & Developer',
     place: 'Sahasra Systems',
     note: 'Designing, shipping, and hardening a production multi-tenant SaaS platform end-to-end — from Postgres row-level security to Stripe Connect payouts.',
+    state: 'now',
   },
   {
     when: 'May 2027',
     title: 'M.S. Computer Science, Cybersecurity Track',
     place: 'The University of Texas at Dallas',
     note: 'Advanced Operating Systems, Computer Networks, Data & Application Security, Information Security, Network Security. CompTIA Security+ scheduled for Spring 2027.',
+    state: 'next',
   },
 ];
