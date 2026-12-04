@@ -15,7 +15,8 @@ export function AsCode() {
         {open ? 'hide source' : 'view as code'}
       </button>
 
-      {open && (
+      {/* Always mounted, so the card can open and close smoothly; hidden from assistive tech while shut. */}
+      <div className="as-code__reveal" aria-hidden={!open}>
         <pre className="as-code__panel" aria-label="This site as a JavaScript object">
           <code>
             <span className="tok-kw">const</span> sahith = {'{'}
@@ -47,7 +48,7 @@ export function AsCode() {
             <span className="tok-kw">export default</span> sahith;
           </code>
         </pre>
-      )}
+      </div>
     </div>
   );
 }

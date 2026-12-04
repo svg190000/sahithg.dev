@@ -8,7 +8,7 @@ const LAYERS: ForestLayer[] = [
   { color: '#b4bfa8', count: 28, height: [24, 40], base: 25 },
   { color: '#8ca08b', count: 22, height: [28, 46], base: 16 },
   { color: '#5d7865', count: 17, height: [32, 54], base: 8 },
-  { color: 'var(--forest)', count: 12, height: [40, 68], sway: true },
+  { color: 'var(--forest)', count: 12, height: [40, 68], base: 3, sway: true },
 ];
 
 const Letters = ({ text, offset = 0 }: { text: string; offset?: number }) => (
