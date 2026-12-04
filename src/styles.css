@@ -1476,67 +1476,232 @@ img {
    ========================================================================== */
 .journey {
   padding: var(--section-y) 0;
-  background: var(--oat-2);
+  background: var(--oat);
   color: var(--fg);
 }
-.milestones {
+/* The journey as a tree on its side: see components/Journey.tsx. The trunk runs across the
+   middle with the cards hung off it above and below; on a narrow screen it stands up along
+   the left edge instead. It grows once, all together, when it scrolls into view. */
+.growth {
+  position: relative;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.growth__svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.growth__trunk,
+.growth__branch,
+.growth__to {
+  fill: none;
+  stroke: var(--forest);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.growth__trunk {
+  stroke-width: 5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.growth.is-grown .growth__trunk {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--grow) cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+.growth__seed {
+  fill: var(--forest);
+}
+/* the part of the trunk still to come: dots, in the order they will grow */
+.growth__to {
+  stroke: var(--moss);
+  stroke-width: 3;
+  stroke-dasharray: 0.5 9;
+  opacity: 0;
+}
+.growth.is-grown .growth__to {
+  opacity: 1;
+  transition: opacity 0.9s var(--ease) calc(var(--grow) * 0.75);
+}
+/* each branch opens as the trunk reaches it: --d is how long that takes */
+.growth__branch {
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.growth.is-grown .growth__branch {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.8s var(--ease) var(--d);
+}
+.growth__leaf {
+  fill: var(--moss);
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  transform: scale(0.001);
+}
+.growth__leaf--small {
+  fill: #7e9886;
+}
+.growth.is-grown .growth__leaf {
+  transform: scale(1);
+  transition: transform 0.7s var(--ease) calc(var(--d) + 0.45s);
+}
+.growth.is-grown .growth__leaf--small {
+  transition-delay: calc(var(--d) + 0.6s);
+}
+.growth__bud {
+  fill: var(--forest);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.001);
+}
+.growth.is-grown .growth__bud {
+  transform: scale(1);
+  transition: transform 0.5s var(--ease) var(--d);
+}
+.growth__node--now .growth__branch {
+  stroke: var(--tomato);
+}
+.growth__node--now .growth__bud {
+  fill: var(--tomato);
+}
+.growth__ping {
+  fill: var(--tomato);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.growth.is-grown .growth__node--now .growth__ping {
+  animation: bud-ping 2.4s ease-out calc(var(--d) + 0.8s) infinite;
+}
+@keyframes bud-ping {
+  0% { opacity: 0.45; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.6); }
+}
+/* what is still to come: a bud not yet open, on a dotted line */
+.growth__node--next .growth__branch {
+  stroke: var(--moss);
+  stroke-width: 2.5;
+  stroke-dasharray: 0.5 8;
+  stroke-dashoffset: 0;
+  opacity: 0;
+}
+.growth.is-grown .growth__node--next .growth__branch {
+  opacity: 1;
+  transition: opacity 0.9s var(--ease) calc(var(--d) + 0.4s);
+}
+.growth__node--next .growth__bud {
+  fill: var(--oat);
+  stroke: var(--moss);
+  stroke-width: 2.5;
+}
+
+/* Wide: twenty columns across, cards above the trunk on the even rows' side and below on
+   the odd, each centred on its branch (--col is where it starts). */
+.growth__items {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  grid-template-rows: auto clamp(4.5rem, 8vw, 6.5rem) auto;
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.milestone {
-  position: relative;
-  display: grid;
-  grid-template-columns: 5rem 11rem 1fr;
-  gap: 1.5rem;
-  align-items: end;
-  padding: 1.75rem 0 0;
-  border-bottom: 1px solid var(--line);
-}
-.milestone__tree {
+.growth__item {
+  --rise: 18px;
+  grid-column: var(--col) / span 6;
+  grid-row: 1;
   align-self: end;
-  justify-self: center;
-  height: calc(64px + var(--grow) * 26px);
-  color: var(--forest);
+  opacity: 0;
+  transform: translateY(var(--rise));
 }
-.milestone__tree .tree {
+.growth__item:nth-child(even) {
+  --rise: -18px;
+  grid-row: 3;
+  align-self: start;
+}
+.growth.is-grown .growth__item {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.9s var(--ease) calc(var(--d) + 0.3s), transform 1s var(--ease) calc(var(--d) + 0.3s);
+}
+.growth__spine {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.growth .growth__card {
+  --card-pad: clamp(1.1rem, 1.8vw, 1.5rem);
   height: 100%;
 }
-.milestone__when {
-  align-self: start;
-  padding-top: 0.5rem;
-  font-size: 0.76rem;
+.growth__item--next .growth__card {
+  background-color: rgba(246, 240, 229, 0.55);
+  border-style: dashed;
+  box-shadow: none;
+}
+.growth__when {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--tomato);
 }
-.milestone__body {
-  align-self: start;
-  padding-bottom: 1.6rem;
+.growth__tag {
+  padding: 0.28rem 0.5rem 0.14rem;
+  border-radius: 2px;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  background: var(--tomato);
+  color: var(--oat);
 }
-.milestone__body h3 {
+.growth__item--next .growth__tag {
+  background: none;
+  border: 1px solid var(--moss);
+  color: var(--moss);
+}
+.growth__card h3 {
   margin: 0;
-  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.2;
 }
-.milestone__place {
-  margin: 0.35rem 0 0.8rem;
+.growth__place {
+  margin: 0.3rem 0 0.7rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--moss);
 }
-.milestone__body p:last-child {
+.growth__note {
   margin: 0;
-  max-width: 40rem;
+  font-size: 0.95rem;
   font-weight: 300;
   color: #3e5446;
 }
 
-@media (max-width: 760px) {
-  .milestone { grid-template-columns: 3.5rem 1fr; }
-  .milestone__tree { grid-row: span 2; }
-  .milestone__when { padding-top: 0; }
+/* Narrow: the trunk stands along the left edge and the cards stack to its right. */
+@media (max-width: 900px) {
+  .growth__items {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    padding-left: 2.4rem;
+  }
+  .growth__item,
+  .growth__item:nth-child(even) {
+    --rise: 22px;
+    align-self: stretch;
+  }
+  .growth__spine {
+    display: none;
+  }
+  .growth .growth__card {
+    height: auto;
+  }
 }
 
 /* ==========================================================================
