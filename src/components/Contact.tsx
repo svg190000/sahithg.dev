@@ -44,7 +44,7 @@ export function Contact() {
         </Reveal>
 
         <div className="contact__grid">
-          <Reveal delay={260}>
+          <Reveal delay={260} className="contact__form">
             <Card as="form" className="composer" onSubmit={compose}>
               <p className="composer__title">Send a note</p>
               <div className="composer__row">
@@ -84,10 +84,13 @@ export function Contact() {
             </Card>
           </Reveal>
 
-          <Reveal delay={320} className="contact__direct">
+          <Reveal delay={320} className="contact__scene">
             <Card flush className="scene-card">
               <SceneVideo />
             </Card>
+          </Reveal>
+
+          <Reveal delay={380} className="contact__reach">
             <Card className="reach">
               <p className="contact__or">Or reach me directly</p>
               <a className="contact__email" href={`mailto:${profile.email}`}>
