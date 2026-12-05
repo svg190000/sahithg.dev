@@ -24,10 +24,20 @@ const Letters = ({ text, offset = 0 }: { text: string; offset?: number }) => (
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const [ready, setReady] = useState(false);
+  const [away, setAway] = useState(false);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setReady(true));
     return () => cancelAnimationFrame(frame);
+  }, []);
+
+  /* The ripple runs while any of the hero is on screen and holds still once it has scrolled away. */
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   const onMove = (e: PointerEvent) => {
@@ -39,7 +49,7 @@ export function Hero() {
   };
 
   return (
-    <section ref={ref} id="top" className={`hero ${ready ? 'is-ready' : ''}`} onPointerMove={onMove}>
+    <section ref={ref} id="top" className={`hero ${ready ? 'is-ready' : ''} ${away ? 'is-away' : ''}`} onPointerMove={onMove}>
       <div className="hero__content">
         <p className="eyebrow hero__eyebrow">
           <span>Software Engineer</span>

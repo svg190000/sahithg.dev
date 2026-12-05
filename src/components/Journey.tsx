@@ -83,7 +83,7 @@ const startColumn = (i: number) => {
  * line to a bud not yet open. It grows once, all together, when it comes into view.
  */
 export function Journey() {
-  const [wrap, grown] = useInView<HTMLDivElement>(0.2);
+  const [wrap, grown] = useInView<HTMLDivElement>();
   const [geo, setGeo] = useState<Geometry | null>(null);
 
   /* Branches have to meet cards wherever the layout puts them, so read the geometry off the page. */
