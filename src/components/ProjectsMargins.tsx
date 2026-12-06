@@ -3,8 +3,8 @@ import { Note } from './Note';
 
 /**
  * The margins beside the featured project, on screens wide enough to have them. One page of a
- * project journal, split across the card: on the left the problem and the challenge, on the right
- * where it started and the solution (a sketch of the shape it took). Both margins are built the same way
+ * project journal, split across the card: on the left where it started and the problem, on the right
+ * the challenge (with a sketch of many temples on one platform) and the bigger idea. Both margins are built the same way
  * (a small-caps heading, a few lines, one handwritten remark in coral) and both start level with
  * the card's own header row.
  *
@@ -16,9 +16,9 @@ import { Note } from './Note';
 const TENANTS = [6, 82, 158] as const;
 
 /** One temple: a boundary of its own, and inside it, its own public website. */
-function Temple({ y }: { y: number }) {
+function Temple({ y, hot }: { y: number; hot?: boolean }) {
   return (
-    <g transform={`translate(6 ${y})`}>
+    <g className={hot ? 'pg__hot' : undefined} transform={`translate(6 ${y})`}>
       <rect className="pg__bound" x="0" y="0" width="64" height="62" rx="4" />
       <rect x="8" y="9" width="48" height="44" rx="2" />
       <path d="M8 16H56" />
@@ -43,12 +43,12 @@ function Tenancy() {
         <rect className="pg__spine" x="98" y="4" width="16" height="214" rx="3" />
         {/* each temple reaches the platform; the lines draw themselves in */}
         <g className="pg__lines">
-          {TENANTS.map((y) => (
-            <path key={y} pathLength={1} d={`M70 ${y + 31}H98`} />
+          {TENANTS.map((y, i) => (
+            <path key={y} className={i === 1 ? 'pg__hot' : undefined} pathLength={1} d={`M70 ${y + 31}H98`} />
           ))}
         </g>
-        {TENANTS.map((y) => (
-          <Temple key={y} y={y} />
+        {TENANTS.map((y, i) => (
+          <Temple key={y} y={y} hot={i === 1} />
         ))}
       </g>
       {/* the label is set after the turn, so that it still reads from the bottom up */}
@@ -73,33 +73,41 @@ export function ProjectsMargins() {
   return (
     <>
       <span className="pg pg--left" aria-hidden="true">
-        <Block title="The problem">
+        <Block title="01 — Where it started">
           <span className="pg__story">
-            The temple&rsquo;s large events ran on spreadsheets, paper sign-ups, and goodwill.
+            I volunteer at my local temple. After seeing how much was handled manually, I started building the
+            software I wished they had.
           </span>
         </Block>
-        <Block title="The challenge">
+        <Block title="02 — The problem">
           <span className="pg__story">
-            Give every temple its own site and its own members, from one shared codebase, and keep each
-            one&rsquo;s data apart from the rest.
+            The temple relied on spreadsheets, paper sign-ups, and several disconnected tools to keep things
+            running.
           </span>
         </Block>
         <Note side="left" flow tilt={-2} arrow="swoosh">
-          The hard part is the boundaries between temples.
+          too many tools for everyday things
+        </Note>
+        <Note side="left" flow tilt={2} arrow="loop">
+          why stop at one temple?
         </Note>
       </span>
 
       <span className="pg pg--right" aria-hidden="true">
-        <Block title="Where it started">
+        <Block title="03 — The challenge">
           <span className="pg__story">
-            I volunteer at my local temple, and Sahasra is the software I wished they had.
+            Building for one temple was straightforward. Building for many meant keeping every
+            organization&rsquo;s data separate.
           </span>
+          <Tenancy />
         </Block>
         <Note side="right" flow tilt={2} arrow="curl">
-          and then every temple, not just one
+          one platform, separate data
         </Note>
-        <Block title="The solution">
-          <Tenancy />
+        <Block title="04 — The bigger idea">
+          <span className="pg__story">
+            What started at one temple became something I wanted to make available to others.
+          </span>
         </Block>
       </span>
     </>

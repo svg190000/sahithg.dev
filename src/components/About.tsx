@@ -37,7 +37,7 @@ const chapters: { id: string; label: string; glyph: ReactNode; text: ReactNode }
       <>
         Most recently, I designed and shipped Sahasra, a production multi-tenant SaaS platform, end to end: React and
         TypeScript on the front, Node and Express in the middle, PostgreSQL underneath, and Stripe moving real money
-        through it all. Getting Sahasra into production meant thinking through things I hadn't encountered in smaller
+        through it all. Getting Sahasra into production meant thinking through things I hadn’t encountered in smaller
         projects: <span className="mark mark--hl">tenant isolation, payment failures, data consistency</span>, and what
         happens when something inevitably goes wrong.
       </>
@@ -54,7 +54,7 @@ const chapters: { id: string; label: string; glyph: ReactNode; text: ReactNode }
     text: (
       <>
         I spend a lot of time thinking about what happens underneath the interface: how services communicate, where
-        things can fail, and how to keep systems predictable under load. I'm particularly interested in{' '}
+        things can fail, and how to keep systems predictable under load. I’m particularly interested in{' '}
         <span className="mark mark--under">distributed systems, concurrency, and application security</span>.
       </>
     ),

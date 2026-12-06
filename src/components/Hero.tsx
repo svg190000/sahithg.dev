@@ -79,8 +79,8 @@ export function Hero() {
           <Forest layers={LAYERS} seed={7} parallax />
         </div>
         <p className="hero__sub">
-          Software engineer &amp; M.S. Computer Science candidate at UT Dallas. I build production systems that are
-          multi-tenant, secure, and quietly reliable.
+          <span>Software engineer &amp; M.S. Computer Science candidate at UT Dallas.</span>{' '}
+          <span>I build production systems that are multi-tenant, secure, and quietly reliable.</span>
         </p>
         <p className="hero__now">
           <i /> Currently building <strong>{profile.nowBuilding}</strong>
