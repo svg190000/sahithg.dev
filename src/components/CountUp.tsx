@@ -15,7 +15,7 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /** A number that counts up the first time it scrolls into view. */
 export function CountUp({ to, from = 0, digits = 0, suffix = '', duration = 1300 }: Props) {
-  const [ref, inView] = useInView<HTMLSpanElement>(0.6);
+  const [ref, inView] = useInView<HTMLSpanElement>();
   const [n, setN] = useState(from);
 
   useEffect(() => {
