@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap');
+
 /* ==========================================================================
    Palette & tokens
    60% oat milk · 30% forest green · 10% tomato
@@ -13,6 +15,11 @@
   --moss: #5d7865;
   --tomato: #e4472f;
   --tomato-2: #cf3a23;
+  /* A lighter, warmer red for red on green: tomato is too dim on forest to read comfortably. */
+  --coral: #ff8a70;
+  --mono: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  /* The red for text, lines and icons. Tomato on oat; coral wherever the surface is green. */
+  --red: var(--tomato);
 
   --font: 'Josefin Sans', 'Futura', 'Century Gothic', sans-serif;
 
@@ -51,6 +58,15 @@ body,
   --fg: var(--forest-deep);
   --muted: var(--moss);
   --line: rgba(30, 58, 43, 0.18);
+}
+[data-surface='forest'],
+.feat,
+.guide--build .field__card,
+.lede-card,
+.bento__chapter--foundation,
+.bento__stat:nth-last-child(4),
+.as-code__panel {
+  --red: var(--coral);
 }
 [data-surface='forest'] {
   --bg: var(--forest);
@@ -117,7 +133,7 @@ img {
 }
 
 :focus-visible {
-  outline: 2px solid var(--tomato);
+  outline: 2px solid var(--red);
   outline-offset: 4px;
 }
 
@@ -203,6 +219,86 @@ img {
   height: 100%;
   object-fit: cover;
 }
+/* A picture that is alive. It is laid out at its own shape inside the frame, cropped like a cover,
+   so the glow can sit on the sun however the frame is cut. Three slow things happen to it: the
+   picture drifts, the sun breathes, mist passes over the trees.
+   At rest it is a wide shot, held just in from the top of the frame, so the whole sun (and the air
+   above it) is in view. Pointing at it eases out a touch further, to the full poster. Where the frame crops the poster's
+   height, the rest pose also slides down a little, for headroom above the sun. */
+.art--scene {
+  container-type: size;
+}
+.art__scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, calc(100cqh * var(--ar)));
+  aspect-ratio: var(--ar);
+  translate: -50% -50%;
+  /* the top edge of the frame, in this element's own coordinates */
+  transform-origin: 50% calc(50% - 50cqh);
+  transform: translateY(max(0px, calc((100cqw / var(--ar) - 100cqh) * 0.2))) scale(1.08);
+  transition: transform 1.4s var(--ease);
+}
+.art__pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 0;
+  animation: art-drift 30s ease-in-out infinite alternate;
+}
+@keyframes art-drift {
+  from { transform: scale(1.02) translate3d(-0.8%, 0, 0); }
+  to { transform: scale(1.05) translate3d(0.8%, 0, 0); }
+}
+.art__glow {
+  position: absolute;
+  left: var(--sun-x);
+  top: var(--sun-y);
+  width: var(--sun-size, 34%);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--glow, 255, 176, 128), 0.55) 0%,
+    rgba(var(--glow, 255, 176, 128), 0.2) 45%,
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  animation: art-breathe 7s ease-in-out infinite;
+}
+@keyframes art-breathe {
+  0%, 100% { opacity: 0.45; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+/* a band of mist, low over the trees, crossing the picture and thinning at both ends */
+.art__mist {
+  position: absolute;
+  left: 0;
+  top: 52%;
+  width: 55%;
+  height: 40%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(var(--mist, 239, 231, 218), 0.34), rgba(var(--mist, 239, 231, 218), 0) 70%);
+  filter: blur(14px);
+  pointer-events: none;
+  animation: art-mist 38s linear infinite;
+}
+@keyframes art-mist {
+  0% { transform: translateX(-70%); opacity: 0; }
+  12%, 85% { opacity: 1; }
+  100% { transform: translateX(190%); opacity: 0; }
+}
+.feat:hover .art__scene,
+.mega__card:hover .art__scene,
+.project__art:hover .art__scene {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .art__pic, .art__glow, .art__mist { animation: none; }
+  .art__scene { transform: none; transition: none; }
+}
 .art__sun {
   position: absolute;
   aspect-ratio: 1;
@@ -271,7 +367,7 @@ img {
 }
 /* The birds take the dot's colours rather than reading the page themselves. */
 .cursor-bird__line {
-  fill: var(--tomato);
+  fill: var(--red);
   transition: fill 0.2s;
 }
 .cursor-bird.is-on-red .cursor-bird__line {
@@ -650,8 +746,8 @@ img {
   }
   .nav__links button:hover,
   .nav__trigger.is-expanded:not(.is-active) { background: none; }
-  .nav__links button:hover { color: var(--tomato); }
-  .nav__links button.is-active { background: none; color: var(--tomato); }
+  .nav__links button:hover { color: var(--red); }
+  .nav__links button.is-active { background: none; color: var(--red); }
   /* "Open to work" leads the list, as the badge it is on desktop */
   .nav__links button.nav__badge {
     display: inline-flex;
@@ -723,7 +819,7 @@ img {
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--tomato);
+  color: var(--red);
 }
 .eyebrow > span {
   white-space: nowrap;
@@ -741,7 +837,7 @@ img {
   color: var(--fg);
 }
 .section-title h2 em {
-  color: var(--tomato);
+  color: var(--red);
 }
 
 .lede {
@@ -813,7 +909,7 @@ img {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.badge--active { color: var(--tomato); }
+.badge--active { color: var(--red); }
 .badge--completed { color: var(--muted); }
 .badge--in-progress { color: var(--fg); }
 
@@ -888,7 +984,7 @@ img {
   color: var(--forest);
 }
 .hero__line--bold .hero__letter:first-child {
-  color: var(--tomato);
+  color: var(--red);
 }
 /* The name arrives with a plain fade and a short rise, left to right. Once it has landed, a
    ripple runs through the letters for as long as the hero is on screen (`translate` is its own
@@ -1051,7 +1147,7 @@ img {
   line-height: 1.35;
 }
 .quote-card__quote em {
-  color: var(--tomato);
+  color: var(--red);
 }
 /* The sky and the trees share one box, so the sun and the birds keep their place over the
    grove however the card scales. The trees stand on the card's bottom edge. */
@@ -1080,10 +1176,10 @@ img {
   overflow: hidden;
 }
 .sky__sun {
-  fill: var(--tomato);
+  fill: var(--red);
 }
 .sky__halo {
-  fill: var(--tomato);
+  fill: var(--red);
   opacity: 0.14;
 }
 .sky__halo--outer {
@@ -1097,7 +1193,7 @@ img {
   to { transform: translate(2.2px, -1.4px); }
 }
 .sky__bird {
-  fill: var(--tomato);
+  fill: var(--red);
   /* wings fold in about the body and open again, each bird a beat behind its neighbour */
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -1123,6 +1219,8 @@ img {
 .lede-card .lede {
   margin: 0;
   font-size: clamp(1.15rem, 0.95rem + 0.8vw, 1.5rem);
+  /* the page's light weight thins out on a dark tile; regular reads like Foundation's text */
+  font-weight: 400;
   color: var(--oat);
 }
 
@@ -1140,6 +1238,10 @@ img {
 }
 .bento__chapter--foundation .chapter p {
   color: rgba(239, 231, 218, 0.9);
+}
+/* the underline is a drawn image, so it can't read --red; give it the coral directly */
+.bento__chapter--foundation .mark--under {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C18 1.5 35 7 52 3.5S85 6 99 2.5' fill='none' stroke='%23ff8a70' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 .bento__stat:nth-last-child(4) .stat__label {
   color: #c4d0bd;
@@ -1181,7 +1283,7 @@ img {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--tomato);
+  color: var(--red);
 }
 .chapter p {
   margin: 0;
@@ -1202,7 +1304,7 @@ img {
   color: var(--forest);
 }
 .bento__stat:nth-last-child(4) .stat__value {
-  color: var(--tomato);
+  color: var(--red);
   font-weight: 700;
 }
 .stat__label {
@@ -1211,6 +1313,298 @@ img {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* The same glow outline as the skills cards, on every card in the grid: red on the oat cards, and
+   the light coral one on the three green tiles. */
+.bento .card {
+  transition: border-color 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+.bento .card:hover {
+  border-color: rgba(228, 71, 47, 0.62);
+  box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.1), 0 0 0 1px rgba(228, 71, 47, 0.2),
+    0 0 26px -6px rgba(228, 71, 47, 0.38);
+}
+.bento .lede-card:hover,
+.bento .bento__chapter--foundation .card:hover,
+.bento .bento__stat:nth-last-child(4) .card:hover {
+  border-color: rgba(255, 138, 112, 0.8);
+  box-shadow: 0 0 0 1px rgba(255, 138, 112, 0.3), 0 0 20px 0 rgba(255, 138, 112, 0.4),
+    0 0 56px 2px rgba(255, 150, 120, 0.22);
+}
+
+/* Pen marks
+   Words in the cards that got underlined, highlighted or circled, as if by hand. They draw
+   themselves in a beat after their card appears. Red pen throughout. */
+.mark {
+  --pen: var(--red);
+}
+.mark--under,
+.mark--hl {
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 100%;
+  padding-bottom: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.9s var(--ease) calc(var(--delay, 0ms) + 0.7s);
+}
+.reveal.is-visible .mark--under,
+.reveal.is-visible .mark--hl {
+  background-size: 100% 100%;
+}
+.mark--under {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C18 1.5 35 7 52 3.5S85 6 99 2.5' fill='none' stroke='%23e4472f' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  background-size: 0 0.4em;
+}
+.reveal.is-visible .mark--under {
+  background-size: 100% 0.4em;
+}
+/* a highlighter, a little uneven at the ends */
+.mark--hl {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 24%,
+    rgba(228, 71, 47, 0.2) 24%,
+    rgba(228, 71, 47, 0.2) 92%,
+    transparent 92%
+  );
+  border-radius: 3px 8px 4px 7px;
+}
+/* a loop drawn round one word */
+.mark--circle {
+  position: relative;
+  white-space: nowrap;
+}
+.mark--circle::after {
+  content: '';
+  position: absolute;
+  inset: -0.18em -0.4em -0.1em;
+  border: 1.6px solid var(--pen);
+  border-radius: 52% 48% 55% 45% / 58% 46% 54% 42%;
+  transform: rotate(-4deg) scale(0.6);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease) calc(var(--delay, 0ms) + 0.9s),
+    transform 0.8s var(--ease) calc(var(--delay, 0ms) + 0.9s);
+  pointer-events: none;
+}
+.reveal.is-visible .mark--circle::after {
+  opacity: 0.9;
+  transform: rotate(-4deg);
+}
+
+/* Margin notes
+   Handwritten asides in the gutters of wide screens, each level with the card it is about and
+   arrowing back at it. The margin is the container's side padding plus whatever the window has
+   beyond the 1240px column, so a note is only as wide as the room it has. */
+.bento > .reveal {
+  position: relative;
+}
+.note {
+  display: none;
+}
+@media (min-width: 1360px) {
+  .note {
+    /* the margin between the window's edge and the card, less a breath at each end */
+    --room: calc((100vw - 1240px) / 2 + var(--pad) - 2.4rem);
+    --em: clamp(1.3rem, 0.9rem + 0.45vw, 1.6rem);
+    /* spare room beyond the note's own width, which --drift spends from 0 to all of it */
+    --slack: max(0px, calc(var(--room) - var(--w) * var(--em) * var(--size)));
+    display: block;
+    position: absolute;
+    top: var(--top);
+    width: min(calc(var(--w) * 1em), var(--room));
+    color: var(--tomato-2);
+    font-family: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+    font-size: calc(var(--em) * var(--size));
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+    opacity: 0;
+    transform: rotate(var(--tilt)) translateY(8px);
+    transition: opacity 0.9s var(--ease) calc(var(--delay, 0ms) + 0.8s),
+      transform 1s var(--ease) calc(var(--delay, 0ms) + 0.8s);
+  }
+  .reveal.is-visible .note {
+    opacity: 0.92;
+    transform: rotate(var(--tilt));
+  }
+  .note--left {
+    right: calc(100% + 1.1rem + var(--slack) * var(--drift));
+    text-align: right;
+  }
+  .note--right {
+    left: calc(100% + 1.1rem + var(--slack) * var(--drift));
+    text-align: left;
+  }
+  .note__text {
+    display: block;
+  }
+  /* The tail starts right under the words. The arrow runs on a little past the text's edge, in
+     the direction of the card. */
+  .note__arrow {
+    display: block;
+    width: 1.9em;
+    height: auto;
+    margin-top: 0.02em;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+  .note--left .note__arrow {
+    margin-left: auto;
+    margin-right: -0.5em;
+  }
+  /* the arrows are drawn running down and to the right; on the right-hand side they turn round */
+  .note--right .note__arrow {
+    margin-left: -0.5em;
+    transform: scaleX(-1);
+  }
+}
+/* Projects margins
+   One page of a project journal split across the featured card (see ProjectsMargins). Both
+   margins are built alike and start level with the card's header row: a small heading, a few
+   lines, and one handwritten remark. The sketch is muted sage. */
+.projects__stage {
+  position: relative;
+}
+.pg {
+  display: none;
+}
+@media (min-width: 1360px) {
+  .pg {
+    --room: calc((100vw - 1240px) / 2 + var(--pad) - 2.4rem);
+    display: flex;
+    flex-direction: column;
+    gap: 2.8rem;
+    position: absolute;
+    /* the card's own top padding, so the heading sits level with "01 — Featured project" */
+    top: calc(clamp(1.1rem, 2.4vw, 1.9rem) + 1px);
+    width: min(10.5rem, var(--room));
+    color: var(--sage);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s var(--ease) calc(var(--delay, 0ms) + 0.6s);
+  }
+  .reveal.is-visible .pg {
+    opacity: 1;
+  }
+  .pg--left {
+    right: calc(100% + 1.1rem);
+    align-items: flex-end;
+    text-align: right;
+  }
+  .pg--right {
+    left: calc(100% + 1.1rem);
+    align-items: flex-start;
+    text-align: left;
+  }
+  /* a heading and the lines under it; the margin's alignment carries down into it */
+  .pg__block {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    align-items: inherit;
+  }
+  .pg__block > .pg__svg {
+    width: 100%;
+  }
+  /* the heading, in the same small capitals as the card's own, with a short rule under it */
+  .pg__eyebrow {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.6;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: var(--moss);
+  }
+  .pg__eyebrow::after {
+    content: '';
+    display: block;
+    width: 1.6rem;
+    height: 1px;
+    margin-top: 0.55rem;
+    background: var(--sage);
+  }
+  .pg--left .pg__eyebrow::after {
+    margin-left: auto;
+  }
+  .pg__story {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+    line-height: 1.65;
+    color: #3e5446;
+    hyphens: none;
+  }
+  /* the handwritten remark follows what is above it, instead of standing at a height of its own */
+  .note.note--flow {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    margin-top: 0;
+  }
+  .pg__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 0.4rem;
+    overflow: visible;
+  }
+  .pg__svg rect,
+  .pg__svg circle,
+  .pg__svg path {
+    stroke: currentColor;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pg__svg rect {
+    fill: none;
+  }
+  /* each temple's own space */
+  .pg__svg .pg__bound {
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+  .pg__svg .pg__dot {
+    fill: currentColor;
+    stroke: none;
+  }
+  /* the platform they share */
+  .pg__svg .pg__spine {
+    fill: rgba(140, 160, 139, 0.14);
+  }
+  .pg__spinetext {
+    fill: var(--moss);
+    font-family: var(--mono);
+    font-size: 6.8px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+  }
+  /* the connections draw themselves in a beat after the margin appears */
+  .pg__lines path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.6s var(--ease) calc(var(--delay, 0ms) + 1s);
+  }
+  .reveal.is-visible .pg__lines path {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark--under, .mark--hl { transition: none; }
+  .mark--circle::after, .note, .pg { transition: none; }
+  .pg__lines path { transition: none; stroke-dashoffset: 0; }
 }
 
 /* Focus. On a desktop with a real pointer, hovering a tile frosts the others, lightly: a thin
@@ -1278,7 +1672,33 @@ img {
   border-radius: 3px;
   background: var(--forest);
   color: var(--oat);
+  border: 1px solid var(--forest);
   box-shadow: 7px 7px 0 rgba(30, 58, 43, 0.1), 0 18px 34px -16px rgba(20, 42, 31, 0.28);
+  cursor: pointer;
+  transition: border-color 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+/* The whole card is the link: the title's link is stretched over it. A soft red outline, as on
+   the skills cards, lights up while the card is under the pointer or has focus. */
+.feat {
+  position: relative;
+}
+.feat__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 3px;
+}
+.feat:hover,
+.feat:focus-within,
+.guide--build .field__card:hover,
+.guide--build .field__card:focus-within,
+.guide--build .field__card.is-lit {
+  /* A dark card's own shadow is lost against the oat, so on green the shadow is a light one: a
+     bright coral ring with a wide glow around it. */
+  border-color: rgba(255, 138, 112, 0.8);
+  box-shadow: 0 0 0 1px rgba(255, 138, 112, 0.3), 0 0 20px 0 rgba(255, 138, 112, 0.4),
+    0 0 56px 2px rgba(255, 150, 120, 0.22);
 }
 .feat__top {
   display: flex;
@@ -1298,7 +1718,7 @@ img {
   font-weight: 500;
   letter-spacing: 0.08em;
   line-height: 1;
-  color: var(--tomato);
+  color: var(--red);
 }
 .feat__art {
   display: block;
@@ -1314,7 +1734,7 @@ img {
 .feat__art .tree {
   transition: transform 1.2s var(--ease);
 }
-.feat__art:hover .art__sun {
+.feat:hover .art__sun {
   transform: translateY(-9%);
 }
 .feat__head {
@@ -1335,7 +1755,7 @@ img {
   text-decoration: none;
 }
 .feat .badge--active {
-  color: var(--tomato);
+  color: var(--red);
 }
 .feat .badge--completed,
 .feat .badge--in-progress {
@@ -1347,7 +1767,7 @@ img {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--tomato);
+  color: var(--red);
 }
 .feat__summary {
   max-width: 44rem;
@@ -1383,7 +1803,7 @@ img {
   display: flex;
   justify-content: flex-end;
   margin-top: clamp(0.4rem, 1.4vw, 0.8rem);
-  color: var(--tomato);
+  color: var(--red);
   text-decoration: none;
 }
 .chev {
@@ -1391,6 +1811,11 @@ img {
   width: 0.7rem;
   height: 1.15rem;
   flex: none;
+}
+.mega__all .chev {
+  width: 0.5rem;
+  height: 0.85rem;
+  margin-top: -0.1rem;
 }
 .feat__go .chev {
   width: 1.1rem;
@@ -1404,6 +1829,8 @@ img {
 }
 .feat:hover .chev,
 .archive__card:hover .chev,
+.mega__all:hover .chev,
+.mega__all:focus-visible .chev,
 .feat__go:focus-visible .chev,
 .archive__card:focus-visible .chev {
   animation: chev-spin 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
@@ -1411,14 +1838,15 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .feat:hover .chev,
   .archive__card:hover .chev,
+  .mega__all:hover .chev,
+  .mega__all:focus-visible .chev,
   .feat__go:focus-visible .chev,
   .archive__card:focus-visible .chev {
     animation: none;
   }
 }
-.feat a:focus-visible {
-  outline: 2px solid var(--tomato);
-  outline-offset: 3px;
+.feat__title a:focus-visible {
+  outline: none;
 }
 
 .archive__bar {
@@ -1433,7 +1861,7 @@ img {
   color: var(--moss);
 }
 .archive__count {
-  color: var(--tomato);
+  color: var(--red);
 }
 .archive {
   display: grid;
@@ -1454,23 +1882,20 @@ img {
   background: #f6f0e5;
   color: var(--forest-deep);
   text-decoration: none;
-  transition: translate 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.4s var(--ease);
+  transition: border-color 0.45s var(--ease), box-shadow 0.45s var(--ease);
 }
 .archive__card:hover,
 .archive__card:focus-visible {
-  translate: 0 -4px;
-  border-color: var(--forest);
-  box-shadow: 5px 5px 0 rgba(30, 58, 43, 0.12);
-}
-.archive__card:focus-visible {
-  outline: 2px solid var(--tomato);
-  outline-offset: 3px;
+  border-color: rgba(228, 71, 47, 0.62);
+  box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.1), 0 0 0 1px rgba(228, 71, 47, 0.2),
+    0 0 26px -6px rgba(228, 71, 47, 0.38);
+  outline: none;
 }
 .archive__meta {
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.18em;
-  color: var(--tomato);
+  color: var(--red);
 }
 .archive__title {
   font-size: 1.35rem;
@@ -1491,7 +1916,7 @@ img {
   width: 1.7rem;
   height: 2.4rem;
   margin-top: -1.2rem;
-  color: var(--tomato);
+  color: var(--red);
 }
 .archive__go .chev {
   width: 0.85rem;
@@ -1541,7 +1966,7 @@ img {
   font-size: 2.6rem;
   font-weight: 700;
   line-height: 0.9;
-  color: var(--tomato);
+  color: var(--red);
   font-variant-numeric: tabular-nums;
 }
 .metric > span {
@@ -1601,7 +2026,7 @@ img {
 }
 .dg__box--accent rect {
   fill: rgba(228, 71, 47, 0.1);
-  stroke: var(--tomato);
+  stroke: var(--red);
 }
 .dg__box--muted rect {
   stroke: var(--oat-3);
@@ -1663,11 +2088,11 @@ img {
 }
 .dg__node--down circle {
   fill: none;
-  stroke: var(--tomato);
+  stroke: var(--red);
   stroke-dasharray: 4 4;
 }
 .dg__node--down .dg__label {
-  fill: var(--tomato);
+  fill: var(--red);
 }
 .dg__label--center,
 .dg__sub--center {
@@ -1711,7 +2136,7 @@ img {
 .field__card {
   --ink: var(--forest-deep);
   --ink-soft: #3e5446;
-  --kick: var(--tomato);
+  --kick: var(--red);
   --chip-bg: rgba(30, 58, 43, 0.08);
   --chip-line: transparent;
   position: relative;
@@ -1812,10 +2237,10 @@ img {
   overflow: visible;
 }
 .ill__spark {
-  stroke: var(--tomato);
+  stroke: var(--red);
 }
 .ill__dot {
-  fill: var(--tomato);
+  fill: var(--red);
   stroke: none;
 }
 
@@ -1890,7 +2315,7 @@ img {
   transition: color 0.3s var(--ease), border-color 0.3s var(--ease), background-color 0.3s var(--ease);
 }
 .field__chips li:hover {
-  border-color: var(--tomato);
+  border-color: var(--red);
   background: rgba(228, 71, 47, 0.12);
   color: var(--ink);
 }
@@ -1944,11 +2369,11 @@ img {
 .field__used a {
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid var(--tomato);
+  border-bottom: 1px solid var(--red);
   padding-bottom: 0.1rem;
 }
 .field__used a:hover {
-  color: var(--tomato);
+  color: var(--red);
 }
 
 .field__toggle {
@@ -1972,7 +2397,7 @@ img {
   color: var(--ink);
 }
 .field__toggle:focus-visible {
-  outline: 2px solid var(--tomato);
+  outline: 2px solid var(--red);
   outline-offset: 4px;
 }
 /* a plus that turns into a minus */
@@ -1980,7 +2405,7 @@ img {
   position: relative;
   width: 0.8rem;
   height: 0.8rem;
-  color: var(--tomato);
+  color: var(--red);
 }
 .field__toggle i::before,
 .field__toggle i::after {
@@ -2022,7 +2447,7 @@ img {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--tomato);
+  color: var(--red);
 }
 .toolkit__list {
   margin: 0.6rem 0 0;
@@ -2147,13 +2572,13 @@ img {
   transition: transform 0.5s var(--ease) var(--d);
 }
 .growth__node--now .growth__branch {
-  stroke: var(--tomato);
+  stroke: var(--red);
 }
 .growth__node--now .growth__bud {
-  fill: var(--tomato);
+  fill: var(--red);
 }
 .growth__ping {
-  fill: var(--tomato);
+  fill: var(--red);
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
@@ -2235,7 +2660,7 @@ img {
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--tomato);
+  color: var(--red);
 }
 .growth__tag {
   padding: 0.28rem 0.5rem 0.14rem;
@@ -2528,7 +2953,7 @@ img {
 .field textarea:focus {
   outline: none;
   background: #fffdf8;
-  border-color: var(--tomato);
+  border-color: var(--red);
   box-shadow: 0 0 0 3px rgba(228, 71, 47, 0.14);
 }
 .composer__note {
@@ -2671,8 +3096,8 @@ img {
 }
 .footer__links a:hover,
 .footer__links a:focus-visible {
-  color: var(--tomato);
-  border-bottom-color: var(--tomato);
+  color: var(--red);
+  border-bottom-color: var(--red);
 }
 
 /* Bottom bar: the fine print on the left, the wink on the right, a hairline above. */
@@ -2797,7 +3222,7 @@ img {
 }
 .as-code__toggle:hover {
   color: var(--oat);
-  border-bottom-color: var(--tomato);
+  border-bottom-color: var(--red);
 }
 /* The card opens and closes like the Skills notes: its height eases between 0 and its own, and
    the code rises into place as it opens. Hidden outright once shut so it can't take focus. */
@@ -2848,7 +3273,7 @@ img {
     transition: none;
   }
 }
-.tok-kw { color: var(--tomato); }
+.tok-kw { color: var(--red); }
 .tok-key { color: var(--oat); }
 .tok-str { color: var(--sage); }
 
@@ -2903,7 +3328,7 @@ img {
   transition: color 0.3s, transform 0.4s var(--ease);
 }
 .project__back:hover {
-  color: var(--tomato);
+  color: var(--red);
   transform: translateX(-6px);
 }
 .project__title {
@@ -2919,7 +3344,7 @@ img {
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--tomato);
+  color: var(--red);
 }
 .project__summary {
   max-width: 34rem;
@@ -2969,7 +3394,7 @@ img {
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--tomato);
+  color: var(--red);
 }
 .project__story p {
   margin: 0 0 1.6rem;
@@ -2983,7 +3408,7 @@ img {
   font-size: 4em;
   font-weight: 700;
   line-height: 0.85;
-  color: var(--tomato);
+  color: var(--red);
 }
 .project__story > .reveal + .reveal .project__h,
 .project__story .steps + .reveal .project__h {
@@ -3013,7 +3438,7 @@ img {
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--tomato);
+  color: var(--red);
 }
 .step h3 {
   margin: 0 0 0.35rem;
@@ -3031,7 +3456,7 @@ img {
   margin-top: 2rem;
   padding: 1.6rem 1.8rem;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--tomato);
+  border-left: 3px solid var(--red);
   border-radius: 4px;
   background: var(--oat-2);
 }
@@ -3072,7 +3497,7 @@ img {
 }
 .shift__arrow {
   font-size: 1.5rem;
-  color: var(--tomato);
+  color: var(--red);
 }
 
 @media (max-width: 520px) {
@@ -3141,7 +3566,7 @@ img {
   transition: color 0.4s, font-weight 0.4s;
 }
 .project__next:hover strong {
-  color: var(--tomato);
+  color: var(--red);
   font-weight: 700;
 }
 .project__next-sub {

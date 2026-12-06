@@ -1,18 +1,11 @@
 import { Link } from 'react-router-dom';
 import { projects, statusClass } from '../data/projects';
+import { Chevron } from './Chevron';
 import { ProjectArt } from './ProjectArt';
+import { ProjectsMargins } from './ProjectsMargins';
 import { Reveal } from './Reveal';
 import { SectionTitle } from './SectionTitle';
 import { Tree } from './Tree';
-
-/** A plain > in a bold stroke; much easier to see than a glyph arrow. */
-function Chevron() {
-  return (
-    <svg className="chev" viewBox="0 0 12 20" aria-hidden="true" focusable="false">
-      <path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" strokeLinejoin="miter" />
-    </svg>
-  );
-}
 
 /**
  * One project gets the stage; the rest wait underneath. The first entry in `projects` is the
@@ -27,19 +20,20 @@ export function Projects() {
       <div className="container">
         <SectionTitle index="02" label="Projects" title="Things I’ve built." />
 
-        <Reveal variant="fade">
+        <Reveal variant="fade" className="projects__stage">
           <article className="feat">
             <header className="feat__top">
               <span>01 — Featured project</span>
               <span>{feature.year}</span>
             </header>
 
-            <Link to={`/work/${feature.slug}`} className="feat__art" draggable={false} aria-label={`Open ${feature.title}`}>
-              <ProjectArt project={feature} seed={1} />
+            <Link to={`/work/${feature.slug}`} className="feat__art" draggable={false} tabIndex={-1} aria-hidden="true">
+<ProjectArt project={feature} seed={1} poster="landscape" />
             </Link>
 
             <div className="feat__head">
               <h3 className="feat__title">
+                {/* this link is stretched over the whole card (see .feat__title a::after) */}
                 <Link to={`/work/${feature.slug}`} draggable={false}>
                   {feature.title}
                 </Link>
@@ -60,10 +54,11 @@ export function Projects() {
               </div>
             </dl>
 
-            <Link to={`/work/${feature.slug}`} className="feat__go" draggable={false} aria-label={`Open the ${feature.title} case study`}>
+            <Link to={`/work/${feature.slug}`} className="feat__go" draggable={false} tabIndex={-1} aria-hidden="true">
               <Chevron />
             </Link>
           </article>
+          <ProjectsMargins />
         </Reveal>
 
         {rest.length > 0 && (

@@ -42,7 +42,7 @@ export function ProjectPage() {
               </Reveal>
             </div>
             <Reveal className="project__art" delay={150} variant="fade">
-              <ProjectArt project={project} seed={index + 1} />
+              <ProjectArt project={project} seed={index + 1} poster="portrait" />
             </Reveal>
           </div>
         </section>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Card } from './Card';
+import { Note } from './Note';
 import { CountUp } from './CountUp';
 import { Reveal } from './Reveal';
 import { SectionTitle } from './SectionTitle';
@@ -23,7 +24,7 @@ const icon = {
   'aria-hidden': true,
 } as const;
 
-const chapters: { id: string; label: string; glyph: ReactNode; text: string }[] = [
+const chapters: { id: string; label: string; glyph: ReactNode; text: ReactNode }[] = [
   {
     id: 'building',
     label: 'Building',
@@ -32,7 +33,15 @@ const chapters: { id: string; label: string; glyph: ReactNode; text: string }[] 
         <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14" />
       </svg>
     ),
-    text: 'Most recently, I designed and shipped Sahasra, a production multi-tenant SaaS platform, end to end: React and TypeScript on the front, Node and Express in the middle, PostgreSQL underneath, and Stripe moving real money through it all. Building it taught me that good software is mostly about the decisions you make before anyone is watching.',
+    text: (
+      <>
+        Most recently, I designed and shipped Sahasra, a production multi-tenant SaaS platform, end to end: React and
+        TypeScript on the front, Node and Express in the middle, PostgreSQL underneath, and Stripe moving real money
+        through it all. Getting Sahasra into production meant thinking through things I hadn't encountered in smaller
+        projects: <span className="mark mark--hl">tenant isolation, payment failures, data consistency</span>, and what
+        happens when something inevitably goes wrong.
+      </>
+    ),
   },
   {
     id: 'foundation',
@@ -42,7 +51,13 @@ const chapters: { id: string; label: string; glyph: ReactNode; text: string }[] 
         <path d="M12 3l9 5-9 5-9-5 9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5" />
       </svg>
     ),
-    text: 'My foundation is in full-stack development, distributed systems, and concurrency, with a security mindset baked in from the first commit. I enjoy taking messy, real-world problems and turning them into systems that are simple to use and hard to break.',
+    text: (
+      <>
+        I spend a lot of time thinking about what happens underneath the interface: how services communicate, where
+        things can fail, and how to keep systems predictable under load. I'm particularly interested in{' '}
+        <span className="mark mark--under">distributed systems, concurrency, and application security</span>.
+      </>
+    ),
   },
   {
     id: 'off',
@@ -52,7 +67,12 @@ const chapters: { id: string; label: string; glyph: ReactNode; text: string }[] 
         <path d="M2 19l6.5-11 4 6.5 3-4.5L22 19zM8.5 8l2 3" />
       </svg>
     ),
-    text: 'When I’m not writing code, you’ll find me volunteering at my local temple, out on a trail somewhere, or tinkering with my home security lab.',
+    text: (
+      <>
+        When I’m not writing code, you’ll find me volunteering at my local temple, out on a <span className="mark mark--circle">trail</span>{' '}
+        somewhere, or tinkering with my home security lab.
+      </>
+    ),
   },
 ];
 
@@ -68,7 +88,7 @@ export function About() {
             <Card className="quote-card">
               <blockquote className="quote-card__quote">
                 “I like the parts of software no one sees: the isolation boundaries, the retry logic, the auth flow
-                that <em>just works.</em>”
+                that <em className="mark mark--under">just works.</em>”
               </blockquote>
               <div className="quote-card__scene" aria-hidden="true">
                 <Sky />
@@ -80,6 +100,12 @@ export function About() {
                 </div>
               </div>
             </Card>
+            <Note side="left" top="4%" tilt={-4} arrow="swoosh">
+              the unglamorous stuff
+            </Note>
+            <Note side="left" top="63%" tilt={3} arrow="loop">
+              my happy place
+            </Note>
           </Reveal>
 
           <Reveal className="bento__lede" delay={160}>
@@ -100,6 +126,16 @@ export function About() {
                 </header>
                 <p>{c.text}</p>
               </Card>
+              {c.id === 'building' && (
+                <Note side="right" top="8%" tilt={3} arrow="curl">
+                  real money. real users.
+                </Note>
+              )}
+              {c.id === 'off' && (
+                <Note side="right" top="22%" tilt={-3} arrow="squiggle">
+                  touch grass. regularly.
+                </Note>
+              )}
             </Reveal>
           ))}
 
@@ -109,6 +145,11 @@ export function About() {
                 <span className="stat__value">{s.value}</span>
                 <span className="stat__label">{s.label}</span>
               </Card>
+              {i === stats.length - 1 && (
+                <Note side="right" top="2%" tilt={3} arrow="dash">
+                  non-negotiable
+                </Note>
+              )}
             </Reveal>
           ))}
         </div>

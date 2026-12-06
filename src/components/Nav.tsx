@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
 import { scrollToSection, useScrollFrame } from "../lib/motion";
+import { Chevron } from "./Chevron";
 import { ProjectArt } from "./ProjectArt";
 
 const links = [
@@ -179,7 +180,7 @@ export function Nav() {
               break.
             </p>
             <button className="mega__all" onClick={() => go("projects")}>
-              All projects <span aria-hidden="true">→</span>
+              All projects <Chevron />
             </button>
           </div>
 
@@ -191,7 +192,7 @@ export function Nav() {
                 className="mega__card"
                 onClick={() => closeMega(0)}
               >
-                <ProjectArt project={p} seed={i + 1} />
+                <ProjectArt project={p} seed={i + 1} poster="portrait" />
                 <span className="mega__label">{p.title}</span>
               </Link>
             ))}
