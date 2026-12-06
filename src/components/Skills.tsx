@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'r
 import { Link } from 'react-router-dom';
 import { alsoSkills, skills, type SkillChapter } from '../data/profile';
 import { projects } from '../data/projects';
+import { Note } from './Note';
 import { Reveal } from './Reveal';
 import { SectionTitle } from './SectionTitle';
 
@@ -129,6 +130,21 @@ export function Skills() {
                     <i aria-hidden="true" />
                   </button>
                 </article>
+                {c.id === 'build' && (
+                  <Note side="right" top="62%" tilt={3} arrow="curl" width={7}>
+                    click for the field notes
+                  </Note>
+                )}
+                {c.id === 'understand' && (
+                  <Note side="left" top="20%" tilt={-3} arrow="swoosh" width={7}>
+                    build the hard part by hand
+                  </Note>
+                )}
+                {c.id === 'protect' && (
+                  <Note side="right" top="18%" tilt={2} arrow="squiggle" width={7}>
+                    the Cybersecurity track
+                  </Note>
+                )}
               </Reveal>
             );
           })}

@@ -1040,7 +1040,7 @@ img {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 6rem;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 6rem;
   gap: 1.5rem 3rem;
   align-items: end;
   padding: 1.6rem var(--pad) 1.6rem;
@@ -1056,21 +1056,39 @@ img {
 }
 .hero__sub {
   margin: 0;
-  max-width: 34rem;
-  font-size: 1rem;
-  font-weight: 300;
+  max-width: 48rem;
+  font-size: 1.05rem;
+  /* the page's light weight thins out on green; regular reads clearly, like the cards' text */
+  font-weight: 400;
   line-height: 1.55;
+  color: var(--oat);
+}
+/* one sentence to a line, where there is room for it */
+@media (min-width: 1000px) {
+  .hero__sub span {
+    display: block;
+  }
+}
+/* wide enough, the project name keeps to one line and the sentences take the rest */
+@media (min-width: 1300px) {
+  .hero__ground {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 3rem;
+  }
+  .hero__now strong {
+    white-space: nowrap;
+  }
 }
 .hero__now {
-  margin: 0;
+  margin: 0 0 0 clamp(0.5rem, 1.6vw, 1.5rem);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.6rem;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
+  font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #d9dfce;
 }
 .hero__now strong {
   color: var(--fg);
@@ -1080,13 +1098,14 @@ img {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--tomato);
-  box-shadow: 0 0 0 0 rgba(228, 71, 47, 0.6);
+  /* the lighter red this surface uses on green (--red is coral here) */
+  background: var(--red);
+  box-shadow: 0 0 0 0 rgba(255, 138, 112, 0.6);
   animation: pulse 2s infinite;
 }
 @keyframes pulse {
-  70% { box-shadow: 0 0 0 10px rgba(228, 71, 47, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(228, 71, 47, 0); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 138, 112, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 138, 112, 0); }
 }
 
 @media (max-width: 760px) {
@@ -1325,7 +1344,7 @@ img {
   box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.1), 0 0 0 1px rgba(228, 71, 47, 0.2),
     0 0 26px -6px rgba(228, 71, 47, 0.38);
 }
-.bento .lede-card:hover,
+.bento .bento__lede .lede-card:hover,
 .bento .bento__chapter--foundation .card:hover,
 .bento .bento__stat:nth-last-child(4) .card:hover {
   border-color: rgba(255, 138, 112, 0.8);
@@ -1516,11 +1535,12 @@ img {
   .pg__eyebrow {
     display: block;
     font-family: var(--mono);
-    font-size: 0.6rem;
+    /* "04 — The bigger idea" is the longest; a little tighter than the card's own small
+       capitals, so it fits the margin on one line, and free to wrap where the margin is narrower */
+    font-size: 0.58rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.05em;
     line-height: 1.6;
-    white-space: nowrap;
     text-transform: uppercase;
     color: var(--moss);
   }
@@ -1580,6 +1600,15 @@ img {
     fill: currentColor;
     stroke: none;
   }
+  /* one temple picked out in red, its frame and its line to the platform */
+  .pg__svg .pg__hot rect,
+  .pg__svg .pg__hot path,
+  .pg__svg path.pg__hot {
+    stroke: var(--red);
+  }
+  .pg__svg .pg__hot .pg__dot {
+    fill: var(--red);
+  }
   /* the platform they share */
   .pg__svg .pg__spine {
     fill: rgba(140, 160, 139, 0.14);
@@ -1634,7 +1663,8 @@ img {
   }
   .bento .card:hover {
     transform: translateY(-4px);
-    box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.12), 0 30px 44px -26px rgba(20, 42, 31, 0.55);
+    box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.12), 0 0 0 1px rgba(228, 71, 47, 0.2),
+      0 0 26px -6px rgba(228, 71, 47, 0.38), 0 30px 44px -26px rgba(20, 42, 31, 0.55);
   }
 }
 
@@ -2129,6 +2159,10 @@ img {
 .guide--build {
   grid-column: 1 / -1;
 }
+/* the handwritten notes sit level with their card, the same way they do in About */
+.field-grid > .reveal {
+  position: relative;
+}
 .guide {
   min-width: 0;
 }
@@ -2424,6 +2458,34 @@ img {
 }
 .field__card.is-open .field__toggle i::after {
   transform: rotate(0);
+}
+
+/* When both lower cards are open, the shorter one grows to the taller one's height. The spare
+   room lands above its Close notes button, whichever card that is. On a phone they stack, so
+   there is no pair to match. */
+@media (min-width: 761px) {
+  .field-grid:has(.guide--understand .field__card.is-open):has(.guide--protect .field__card.is-open)
+    > .guide:not(.guide--build) {
+    align-self: stretch;
+  }
+  /* at least as tall as the row, which is the taller card's content, and free to grow past it */
+  .field-grid:has(.guide--understand .field__card.is-open):has(.guide--protect .field__card.is-open)
+    > .guide:not(.guide--build)
+    > .field__card.is-open {
+    min-height: 100%;
+  }
+  .field-grid:has(.guide--understand .field__card.is-open):has(.guide--protect .field__card.is-open)
+    .field__card.is-open
+    > .field__notes {
+    flex-shrink: 0;
+  }
+  .field-grid:has(.guide--understand .field__card.is-open):has(.guide--protect .field__card.is-open)
+    .field__card.is-open
+    > .field__toggle {
+    /* the auto margin is the extra height; the padding keeps the usual gap when the cards already match */
+    margin-top: auto;
+    padding-top: clamp(0.9rem, 2vw, 1.3rem);
+  }
 }
 
 .toolkit {

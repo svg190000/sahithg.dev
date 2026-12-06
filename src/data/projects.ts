@@ -50,7 +50,7 @@ export const projects: Project[] = [
     status: 'Active',
     category: 'Full-Stack · SaaS',
     summary:
-      'A production multi-tenant SaaS platform that gives temples their own public site, kiosk point-of-sale, scheduling, memberships, and reporting.',
+      'One platform for temple operations — bringing websites, kiosk sales, payments, communications, scheduling, memberships, and reporting together.',
     stack: ['TypeScript', 'React', 'Node.js', 'Express', 'PostgreSQL', 'Supabase', 'Stripe', 'Docker', 'Cloud Run'],
     metric: {
       value: '2',
