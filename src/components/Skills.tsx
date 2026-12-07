@@ -46,7 +46,15 @@ export function Skills() {
   /** The tool under the pointer, and the chapter it belongs to. */
   const [hot, setHot] = useState<{ id: SkillChapter['id']; tool: string } | null>(null);
 
-  const toggle = (id: string) => setOpen((o) => ({ ...o, [id]: !o[id] }));
+  const toggle = (id: string) =>
+    setOpen((o) => {
+      const next = !o[id];
+      // the two lower cards share a row, so only one of them is open at a time
+      if (id === 'understand' || id === 'protect') {
+        return { ...o, understand: false, protect: false, [id]: next };
+      }
+      return { ...o, [id]: next };
+    });
   const slugTitle = (slug: string) => projects.find((p) => p.slug === slug);
 
   return (

@@ -2460,34 +2460,6 @@ img {
   transform: rotate(0);
 }
 
-/* When both lower cards are open, the shorter one grows to the taller one's height. The spare
-   room lands above its Close notes button, whichever card that is. On a phone they stack, so
-   there is no pair to match. */
-@media (min-width: 761px) {
-  .field-grid:has(.guide--understand .field__card.is-open):has(.guide--protect .field__card.is-open)
-    > .guide:not(.guide--build) {
-    align-self: stretch;
-  }
-  /* at least as tall as the row, which is the taller card's content, and free to grow past it */
-  .field-grid:has(.guide--understand .field__card.is-open):has(.guide--protect .field__card.is-open)
-    > .guide:not(.guide--build)
-    > .field__card.is-open {
-    min-height: 100%;
-  }
-  .field-grid:has(.guide--understand .field__card.is-open):has(.guide--protect .field__card.is-open)
-    .field__card.is-open
-    > .field__notes {
-    flex-shrink: 0;
-  }
-  .field-grid:has(.guide--understand .field__card.is-open):has(.guide--protect .field__card.is-open)
-    .field__card.is-open
-    > .field__toggle {
-    /* the auto margin is the extra height; the padding keeps the usual gap when the cards already match */
-    margin-top: auto;
-    padding-top: clamp(0.9rem, 2vw, 1.3rem);
-  }
-}
-
 .toolkit {
   margin-top: clamp(0.8rem, 1.6vw, 1.1rem);
   padding: clamp(1.1rem, 2vw, 1.4rem) clamp(1.2rem, 2.4vw, 1.7rem);
@@ -2605,7 +2577,7 @@ img {
 }
 .growth.is-grown .growth__branch {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.8s var(--ease) var(--d);
+  transition: stroke-dashoffset 0.4s var(--ease) var(--d);
 }
 .growth__leaf {
   fill: var(--moss);
