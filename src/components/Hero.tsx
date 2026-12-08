@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import portrait from '../assets/profile.webp';
 import { profile } from '../data/profile';
 import { scrollToSection } from '../lib/motion';
 import { Forest, type ForestLayer } from './Forest';
@@ -75,7 +76,16 @@ export function Hero() {
 
       <div className="hero__ground" data-surface="forest">
         <div className="hero__forest">
-          <span className="hero__sun" aria-hidden="true" />
+          <span className="hero__sun">
+            <img
+              className="hero__portrait"
+              src={portrait}
+              alt={`Portrait of ${profile.firstName} ${profile.lastName}`}
+              width={640}
+              height={640}
+              decoding="async"
+            />
+          </span>
           <Forest layers={LAYERS} seed={7} parallax />
         </div>
         <p className="hero__sub">

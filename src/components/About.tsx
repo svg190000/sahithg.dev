@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import portrait from '../assets/profile.webp';
 import { Card } from './Card';
 import { Note } from './Note';
 import { CountUp } from './CountUp';
@@ -87,8 +88,14 @@ export function About() {
           <Reveal className="bento__quote" delay={100}>
             <Card className="quote-card">
               <blockquote className="quote-card__quote">
-                “I like the parts of software no one sees: the isolation boundaries, the retry logic, the auth flow
-                that <em className="mark mark--under">just works.</em>”
+                {/* where the hero portrait lands (see PortraitFlight): inset beside the quote */}
+                <span className="about__portrait" aria-hidden="true">
+                  <img src={portrait} alt="" />
+                </span>
+                <span className="quote-card__text">
+                  “I like the parts of software no one sees: the isolation boundaries, the retry logic, the auth
+                  flow that <em className="mark mark--under">just works.</em>”
+                </span>
               </blockquote>
               <div className="quote-card__scene" aria-hidden="true">
                 <Sky />
@@ -101,7 +108,7 @@ export function About() {
               </div>
             </Card>
             <Note side="left" top="4%" tilt={-4} arrow="swoosh">
-              the unglamorous stuff
+              This is me!
             </Note>
             <Note side="left" top="63%" tilt={3} arrow="loop">
               my happy place
@@ -138,7 +145,6 @@ export function About() {
               )}
             </Reveal>
           ))}
-
           {stats.map((s, i) => (
             <Reveal key={s.label} className="bento__stat" delay={i * 80}>
               <Card className="stat">

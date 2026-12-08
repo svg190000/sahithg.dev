@@ -63,6 +63,7 @@ body,
 .feat,
 .guide--build .field__card,
 .lede-card,
+.project__challenge,
 .bento__chapter--foundation,
 .bento__stat:nth-last-child(4),
 .as-code__panel {
@@ -853,8 +854,10 @@ img {
 }
 .reveal--rise { opacity: 0; transform: translateY(36px); }
 .reveal--fade { opacity: 0; filter: blur(6px); }
+/* The visible inset is negative on every side: tight display line-heights push cap tops
+   and ascenders past the line box, and a zero inset shaves them off. */
 .reveal--mask > * {
-  clip-path: inset(0 0 100% 0);
+  clip-path: inset(-20% -6% 120% -6%);
   transform: translateY(24px);
   transition: clip-path 1.3s var(--ease) var(--delay), transform 1.2s var(--ease) var(--delay);
 }
@@ -864,7 +867,7 @@ img {
   filter: none;
 }
 .reveal--mask.is-visible > * {
-  clip-path: inset(0 0 -15% 0);
+  clip-path: inset(-20% -6% -20% -6%);
   transform: none;
 }
 
@@ -945,6 +948,33 @@ img {
 .hero.is-ready .hero__sun {
   opacity: 1;
   transform: translate(calc(var(--px) * -30px), calc(var(--py) * -20px));
+}
+/* The portrait is pinned to the sun's rim at ten-thirty (14.6% in from each edge of its box),
+   half on the disc and half over the sky, so the sun stays whole and the face stays clear of the trees. */
+.hero__portrait {
+  position: absolute;
+  top: 14.6%;
+  left: 14.6%;
+  display: block;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 clamp(4px, 0.4vw, 6px) var(--oat);
+  /* stays centred on the rim at any size: the negative margins are always half the width */
+  --portrait: 50%;
+  width: var(--portrait);
+  margin: calc(var(--portrait) / -2) 0 0 calc(var(--portrait) / -2);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 1.2s var(--ease) 0.9s, transform 1.4s var(--ease) 0.9s;
+}
+.hero.is-ready .hero__portrait {
+  opacity: 1;
+  transform: none;
+}
+@media (min-width: 1000px) {
+  .hero__portrait { --portrait: 60%; }
 }
 
 .hero__content {
@@ -1111,9 +1141,9 @@ img {
 @media (max-width: 760px) {
   .hero__title { font-size: 17vw; }
   /* On a phone the sun is smaller and sits lower, rising from behind the trees. It tops out
-     at about 28vh above the ground, and the content keeps 32vh clear below the buttons, so the
+     at about 29vh above the ground, and the content keeps 32vh clear below the buttons, so the
      two can never meet whatever the screen height. */
-  .hero__sun { bottom: 12%; right: 6%; width: min(50vw, 24vh); }
+  .hero__sun { bottom: 24%; right: 6%; width: min(44vw, 21vh); }
   .hero__forest { height: 32vh; }
   .hero__content { padding-bottom: 32vh; }
   .hero__ground { grid-template-columns: 1fr; }
@@ -1151,6 +1181,67 @@ img {
 .bento__chapter--off { grid-column: 10 / 13; grid-row: 3; }
 .bento__stat { grid-column: span 3; }
 
+/* The landed portrait, beside the quote in its top left corner. It is part of the quote card,
+   printed on it, so it is ruled round like a card but has no shadow or hover of its own. It
+   stretches to the text's height, and the text is trimmed to its first line's capitals and its
+   last line's baseline, so photo and words start and finish together. */
+.bento .quote-card__quote {
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr);
+  column-gap: 0.7em;
+}
+/* Until the photo is on its way down, the quote sits over in its spot, and then slides across to
+   make room (PortraitFlight sets data-room). It only moves, never rewraps, so it glides. */
+.quote-card__text {
+  display: block;
+  text-box: trim-both cap alphabetic;
+  transition: transform 1.2s cubic-bezier(0.33, 0, 0.2, 1);
+}
+[data-room='closed'] > .quote-card__text {
+  transform: translateX(calc(-5.2em - 0.7em));
+}
+.bento .about__portrait {
+  display: block;
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.1), 0 24px 40px -28px rgba(20, 42, 31, 0.45);
+  overflow: hidden;
+  visibility: hidden;
+}
+.about__portrait img,
+.portrait-flight img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* out of flow, so only the text sets the height */
+.about__portrait img {
+  position: absolute;
+  inset: 0;
+}
+
+/* The copy that flies between the two; PortraitFlight sets its box, spin and shape each frame. */
+.portrait-flight {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  border: 1px solid transparent;
+  pointer-events: none;
+  will-change: transform;
+}
+.portrait-flight img {
+  border-radius: var(--inner-radius, 50%);
+}
+[data-portrait='flying'] .portrait-flight { display: block; }
+[data-portrait='flying'] .hero__portrait,
+[data-portrait='landed'] .hero__portrait { visibility: hidden; }
+[data-portrait='landed'] .about__portrait,
+[data-portrait='still'] .about__portrait { visibility: visible; }
+
 /* The quote, with the grove standing on the card's own bottom edge. */
 .bento .quote-card {
   display: flex;
@@ -1161,7 +1252,7 @@ img {
 }
 .quote-card__quote {
   margin: 0 0 1.6rem;
-  font-size: clamp(1.3rem, 1rem + 1.05vw, 1.95rem);
+  font-size: clamp(1.2rem, 0.85rem + 0.8vw, 1.6rem);
   font-weight: 300;
   line-height: 1.35;
 }
@@ -1680,6 +1771,9 @@ img {
     grid-row: auto;
   }
   .bento__stat { grid-column: span 1; }
+  /* no gutter to land in once the tiles stack: the portrait stays in the hero */
+  .bento .about__portrait { display: none; }
+  .bento .quote-card__quote { display: block; }
   /* a shorter sky: it crops from the top (xMidYMax slice), so the sun stays over the trees */
   .quote-card__scene { aspect-ratio: 100 / 125; }
 }
@@ -1841,6 +1935,16 @@ img {
   width: 0.7rem;
   height: 1.15rem;
   flex: none;
+}
+.project__back .chev,
+.btn .chev {
+  width: 0.45rem;
+  height: 0.75rem;
+  margin-top: -0.15rem;
+}
+.shift__arrow .chev {
+  width: 0.7rem;
+  height: 1.15rem;
 }
 .mega__all .chev {
   width: 0.5rem;
@@ -2006,17 +2110,34 @@ img {
   line-height: 1.25;
   color: var(--muted);
 }
-.metric--lg {
+.project__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.5rem 1.25rem;
   margin-top: 2.2rem;
   padding-top: 1.6rem;
   border-top: 1px solid var(--line);
+}
+.metric--lg {
+  margin: 0;
+}
+.project__metrics .metric {
+  align-items: center;
+  gap: 0.75rem;
+}
+/* Josefin's figures sit high in their line box; drop them onto the label's optical centre. */
+.project__metrics .metric strong {
+  transform: translateY(0.07em);
 }
 .metric--lg strong {
   font-size: clamp(3.4rem, 7vw, 5rem);
 }
 .metric--lg > span {
   max-width: 14rem;
-  font-size: 0.95rem;
+  text-wrap: balance;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.35;
 }
 
 /* ==========================================================================
@@ -2034,8 +2155,8 @@ img {
 }
 .diagram figcaption {
   margin-top: 1.2rem;
-  font-size: 0.86rem;
-  font-weight: 300;
+  font-size: 0.92rem;
+  font-weight: 400;
   color: var(--muted);
   text-align: center;
 }
@@ -2062,7 +2183,7 @@ img {
   stroke: var(--oat-3);
 }
 .dg__box--muted .dg__label {
-  fill: var(--oat-3);
+  fill: #9c9580;
 }
 .dg__label {
   fill: var(--forest-deep);
@@ -2080,12 +2201,12 @@ img {
 }
 .dg__note {
   fill: var(--muted);
-  font-size: 10.5px;
-  font-weight: 300;
+  font-size: 11.5px;
+  font-weight: 400;
   text-anchor: middle;
 }
 .dg__note--quiet {
-  fill: var(--oat-3);
+  fill: #9c9580;
 }
 .dg__arrow line,
 .dg__fan {
@@ -2102,7 +2223,7 @@ img {
 .dg__arrow--skip path {
   fill: var(--oat-3);
 }
-.dg__loop-line {
+.dg__arrow .dg__loop-line {
   fill: none;
   stroke: var(--oat-3);
   stroke-width: 1.2;
@@ -3352,7 +3473,9 @@ img {
   align-items: end;
 }
 .project__back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   margin-bottom: 3rem;
   font-size: 0.74rem;
   font-weight: 600;
@@ -3390,78 +3513,193 @@ img {
 .project__art .art {
   aspect-ratio: 4 / 5;
 }
-
-.project__meta {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin-top: 2rem;
-  margin-bottom: 5rem;
+.project__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.8rem;
 }
-.project__meta > div {
+.btn--slot {
+  border-style: dashed;
+  color: var(--muted);
+  border-color: var(--muted);
+  cursor: help;
+}
+.btn--slot:hover {
+  background: none;
+  color: var(--muted);
+  transform: none;
+}
+
+/* Screenshots and recordings: one lead shot, the rest stacked beside it. */
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.demo--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.demo__rest {
+  display: grid;
+  gap: 1.25rem;
+}
+.demo__shot {
+  margin: 0;
+}
+.demo__link {
+  display: block;
+}
+.demo__media,
+.demo__slot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--oat-2);
+  object-fit: cover;
+}
+.demo__link .demo__media {
+  transition: border-color 0.3s var(--ease);
+}
+.demo__link:hover .demo__media {
+  border-color: var(--red);
+}
+.demo__slot {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 0.4rem;
-  padding: 1.4rem 1rem 1.4rem 0;
-  border-top: 1px solid var(--line);
+  padding: 1rem;
+  border: 1px dashed var(--oat-3);
+  color: var(--muted);
+  text-align: center;
 }
-.project__meta > div > span {
-  font-size: 0.7rem;
+.demo__slot span {
+  font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
+}
+.demo__slot code {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.demo__shot figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+@media (max-width: 700px) {
+  .demo { grid-template-columns: minmax(0, 1fr); }
+}
+
+.project__board {
+  --board-gap: clamp(0.8rem, 1.6vw, 1.1rem);
+  /* the next project's treeline rises out of the band below, so leave it a clearing */
+  padding-bottom: calc(var(--treeline-h) + clamp(1.5rem, 3vw, 2.5rem));
+}
+.project__facts,
+.project__grid {
+  display: grid;
+  gap: var(--board-gap);
+}
+.project__facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.project__grid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-areas:
+    "highlights challenge"
+    "demo demo"
+    "approach side"
+    "diagram diagram";
+  margin-top: var(--board-gap);
+}
+.project__challenge-wrap { grid-area: challenge; }
+.project__highlights-wrap { grid-area: highlights; }
+.project__demo { grid-area: demo; }
+.project__approach { grid-area: approach; }
+.project__side { grid-area: side; }
+.project__span { grid-area: diagram; }
+.project__facts > .reveal,
+.project__grid > .reveal,
+.project__side > .reveal {
+  display: flex;
+  min-width: 0;
+}
+.project__facts .card,
+.project__grid > .reveal > .card,
+.project__side .card {
+  flex: 1;
+}
+.project__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--board-gap);
+  min-width: 0;
+}
+.project__fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.project__fact > span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.project__meta strong {
+.project__fact strong {
   font-size: 1.15rem;
   font-weight: 600;
 }
 
-.project__body {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: clamp(3rem, 7vw, 7rem);
-  padding-bottom: clamp(12rem, 20vw, 16rem);
+/* The one dark tile, the same role the lede plays on the homepage. */
+.project__challenge {
+  background-color: var(--forest);
+  border-color: var(--forest);
+  color: var(--oat);
+}
+.project__challenge p {
+  margin: 0;
+  max-width: 38rem;
+  font-size: clamp(1.15rem, 0.95rem + 0.55vw, 1.4rem);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--oat);
+}
+.project__panel p {
+  margin: 0;
+  font-weight: 400;
+  font-size: 1.05em;
+  line-height: 1.55;
+  color: #34493c;
 }
 .project__h {
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.1rem;
   font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--red);
 }
-.project__story p {
-  margin: 0 0 1.6rem;
-  font-weight: 300;
-  color: #3e5446;
-  font-size: 1.08em;
-}
-.project__story > .reveal:first-child p::first-letter {
-  float: left;
-  margin: 0.05em 0.12em 0 0;
-  font-size: 4em;
-  font-weight: 700;
-  line-height: 0.85;
-  color: var(--red);
-}
-.project__story > .reveal + .reveal .project__h,
-.project__story .steps + .reveal .project__h {
-  margin-top: 3.5rem;
-}
-.project__aside > div + div {
-  margin-top: 3rem;
+.project .card {
+  transition: border-color 0.45s var(--ease), box-shadow 0.45s var(--ease), transform 0.4s var(--ease);
 }
 
 /* Numbered approach steps */
 .steps {
   list-style: none;
-  margin: 0 0 1.6rem;
+  margin: 0;
   padding: 0;
-  counter-reset: step;
 }
 .step {
   display: grid;
-  grid-template-columns: 3.2rem 1fr;
+  grid-template-columns: 2.4rem 1fr;
   gap: 0 1rem;
   padding: 1.3rem 0;
   border-top: 1px solid var(--line);
@@ -3480,33 +3718,31 @@ img {
   font-weight: 600;
   line-height: 1.25;
 }
-.step p {
-  margin: 0 !important;
-  font-size: 1rem !important;
+.project__panel .step p {
+  font-size: 1rem;
 }
 
-/* Before / after */
+/* Before / after, ruled off inside the impact card rather than boxed again. */
 .shift {
-  margin-top: 2rem;
-  padding: 1.6rem 1.8rem;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--red);
-  border-radius: 4px;
-  background: var(--oat-2);
+  margin-top: 1.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
 }
-.shift__label {
-  margin: 0 0 1.2rem !important;
-  font-size: 0.72rem !important;
+.project__panel .shift__label {
+  margin: 0 0 1rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted) !important;
+  text-wrap: balance;
+  color: var(--muted);
 }
 .shift__pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 1.2rem;
-  align-items: center;
+  align-items: start;
 }
 .shift__side {
   display: flex;
@@ -3530,7 +3766,7 @@ img {
   color: var(--forest-deep);
 }
 .shift__arrow {
-  font-size: 1.5rem;
+  padding-top: 1.6rem;
   color: var(--red);
 }
 
@@ -3547,8 +3783,10 @@ img {
   position: relative;
   padding: 0.95rem 0 0.8rem 1.6rem;
   border-top: 1px solid var(--line);
-  font-size: 0.98rem;
-  font-weight: 300;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #34493c;
 }
 .project__highlights li::before {
   content: '';
@@ -3560,24 +3798,27 @@ img {
   border-radius: 50%;
   background: var(--tomato);
 }
-.chips {
+.project__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.chip {
-  padding: 0.5rem 0.95rem 0.35rem;
+.project__chips li {
+  padding: 0.38rem 0.75rem 0.3rem;
   border-radius: 2px;
-  background: var(--forest);
-  color: var(--oat);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  background: rgba(30, 58, 43, 0.08);
+  font-size: 0.86rem;
+  line-height: 1.2;
 }
-.project__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
+.project .diagram {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 
 .project__next {
@@ -3613,11 +3854,52 @@ img {
   color: var(--muted);
 }
 
+@media (hover: hover) and (pointer: fine) and (min-width: 861px) {
+  .project .card { position: relative; }
+  .project .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(240, 233, 220, 0.22);
+    -webkit-backdrop-filter: blur(1.5px) saturate(0.9);
+    backdrop-filter: blur(1.5px) saturate(0.9);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+  }
+  .project__facts:has(.card:hover) .card:not(:hover)::after,
+  .project__grid:has(.card:hover) .card:not(:hover)::after,
+  .project__side:has(.card:hover) .card:not(:hover)::after {
+    opacity: 1;
+  }
+  .project .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(228, 71, 47, 0.62);
+    box-shadow: 7px 7px 0 -1px rgba(30, 58, 43, 0.12), 0 0 0 1px rgba(228, 71, 47, 0.2),
+      0 0 26px -6px rgba(228, 71, 47, 0.38), 0 30px 44px -26px rgba(20, 42, 31, 0.55);
+  }
+  .project .project__challenge:hover {
+    border-color: rgba(255, 138, 112, 0.8);
+    box-shadow: 0 0 0 1px rgba(255, 138, 112, 0.3), 0 0 20px 0 rgba(255, 138, 112, 0.4),
+      0 0 56px 2px rgba(255, 150, 120, 0.22);
+  }
+}
+
 @media (max-width: 860px) {
-  .project__hero-inner,
-  .project__body { grid-template-columns: 1fr; }
+  .project__hero-inner { grid-template-columns: 1fr; }
+  .project__grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "challenge"
+      "highlights"
+      "demo"
+      "approach"
+      "side"
+      "diagram";
+  }
   .project__art { max-width: 380px; }
-  .project__meta { grid-template-columns: repeat(2, 1fr); }
+  .project__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ==========================================================================

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { profile } from '../data/profile';
 import { Card } from './Card';
+import { Chevron } from './Chevron';
 import { Reveal } from './Reveal';
 import { SceneVideo } from './SceneVideo';
 import { SectionTitle } from './SectionTitle';
@@ -78,7 +79,7 @@ export function Contact() {
                 />
               </label>
               <button className="btn btn--solid" type="submit">
-                Create email draft <span aria-hidden="true">→</span>
+                Create email draft <Chevron />
               </button>
               <p className="composer__note">Opens your own mail app with everything filled in. Nothing is sent here.</p>
             </Card>

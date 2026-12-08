@@ -17,6 +17,8 @@ export type Project = {
   stack: string[];
   /** One hard number that sums the project up, shown large on the card and page. */
   metric: { value: string; label: string };
+  /** Further figures shown beside the main one on the project page only. */
+  moreMetrics?: { value: string; label: string }[];
   /** The problem, in plain terms, before any solution. */
   challenge: string;
   /** How it was solved, as ordered steps. */
@@ -30,9 +32,25 @@ export type Project = {
   /** Which schematic to draw on the project page. */
   diagram?: DiagramKind;
   links?: { label: string; href: string }[];
+  /** A running instance people can open. Leave `href` empty to hold the slot until it is ready. */
+  live?: { label: string; href: string };
+  /**
+   * Screenshots and recordings, shown in order; the first is the large one. Paths are relative
+   * to /public. A file that is missing shows as a labelled slot in dev and is hidden in builds.
+   */
+  demo?: DemoItem[];
   image?: string;
   /** Oat milk daylight or green night. Either way the sun is tomato. */
   tone?: 'day' | 'night';
+};
+
+export type DemoItem = {
+  kind: 'image' | 'video';
+  src: string;
+  /** Still frame shown before a video plays. */
+  poster?: string;
+  alt: string;
+  caption?: string;
 };
 
 export type DiagramKind = 'tenancy' | 'ring' | 'relay' | 'pipeline';
@@ -56,6 +74,7 @@ export const projects: Project[] = [
       value: '2',
       label: 'independent isolation layers guarding every tenant’s data',
     },
+    moreMetrics: [{ value: '1', label: 'live organization on the platform' }],
     challenge:
       'The temple I have volunteered at for over a decade ran every large event on spreadsheets, paper sign-ups, and goodwill. I wanted to build the software I wished they had — and then make it work for every temple, not just one. That turns a website into a multi-tenant platform, where the hard part is not the features but the boundaries between customers.',
     approach: [
@@ -90,7 +109,7 @@ export const projects: Project[] = [
       },
     },
     highlights: [
-      'Stripe Connect payouts per tenant, plus subscriptions and kiosk / terminal payment flows',
+      'Stripe Connect payouts per tenant, subscriptions, and in-person payments at kiosks and terminals',
       'Row-level security as defense-in-depth behind application-level authorization checks',
       'Hardened auth: httpOnly-cookie sessions, bcrypt, rate limiting, and CSRF protection',
       'Structured security review of every auth surface — fixed broken access control, host-header injection, and user enumeration',
@@ -98,7 +117,28 @@ export const projects: Project[] = [
       'Containerized and deployed on Google Cloud Run',
     ],
     diagram: 'tenancy',
-    links: [{ label: 'GitHub', href: 'https://github.com/SahasraSystems/SahasraLLC' }],
+    live: { label: 'Visit a live temple', href: '' },
+    demo: [
+      {
+        kind: 'video',
+        src: 'projects/sahasra/walkthrough.mp4',
+        poster: 'projects/sahasra/walkthrough.webp',
+        alt: 'A walkthrough of a temple running an event on Sahasra',
+        caption: 'Walkthrough',
+      },
+      {
+        kind: 'image',
+        src: 'projects/sahasra/kiosk.webp',
+        alt: 'The kiosk point-of-sale screen',
+        caption: 'Kiosk point-of-sale',
+      },
+      {
+        kind: 'image',
+        src: 'projects/sahasra/website.webp',
+        alt: 'A temple’s public website built on Sahasra',
+        caption: 'A temple’s public website',
+      },
+    ],
     tone: 'day',
   },
   {
