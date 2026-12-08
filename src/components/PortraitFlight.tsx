@@ -5,15 +5,14 @@ import { clamp, prefersReducedMotion } from '../lib/motion';
 /** Below this width the bento stacks and there is no gutter to land in, so the photo stays put. */
 const FLIGHT_QUERY = '(min-width: 861px)';
 /**
- * How far the flight trails the scroll, in seconds: it closes about 63% of the gap in this time,
- * so a flick of the wheel becomes a glide rather than a jump.
+ * The photo heads for About once About fills this much of the screen (or this much of itself is
+ * showing, if it is shorter than the screen), and back to the hero once it drops below RETURN_AT.
+ * The gap between the two keeps it from flickering back and forth at the line.
  */
-const LAG = 0.4;
-/**
- * How far into the flight the quote slides over to make room for the photo. It slides on its own
- * clock (a CSS transition), not the scroll's, so it is as smooth at any scrolling speed.
- */
-const ROOM_AT = 0.3;
+const LAND_AT = 0.4;
+const RETURN_AT = 0.3;
+/** How long the trip takes, in seconds, either way. */
+const DURATION = 1.2;
 
 type Box = { x: number; y: number; w: number; h: number };
 
@@ -33,12 +32,12 @@ const PAPER = [246, 240, 229];
 type State = 'hero' | 'flying' | 'landed' | 'still' | 'off';
 
 /**
- * The hero portrait's trip into About. While the page scrolls from the top to the point where the
- * About portrait sits mid-screen, a copy glides straight from the sun to its inset in the quote
- * card, its frame turning from the hero's ringed circle into the inset's ruled square on the way.
- * It follows the scroll with a lag (see LAG), easing after it.
- * The two real portraits hand over to it at either end, so it is only ever on screen in between.
- * `data-portrait` on <html> says which of the three is showing.
+ * The hero portrait's trip into About. When About comes far enough into view (see LAND_AT), a copy
+ * glides straight from the sun to its inset in the quote card, on its own clock rather than the
+ * scroll's, its frame turning from the hero's ringed circle into the inset's ruled square on the
+ * way; scrolling back up sends it home the same way. The two real portraits hand over to it at
+ * either end, so it is only ever on screen in between. `data-portrait` on <html> says which of
+ * the three is showing.
  */
 export function PortraitFlight() {
   const ref = useRef<HTMLDivElement>(null);
@@ -49,7 +48,9 @@ export function PortraitFlight() {
       if (root.dataset.portrait !== s) root.dataset.portrait = s;
     };
 
-    let shown: number | null = null;
+    /** Where the trip is, 0 (on the hero) to 1 (in About), and where it is heading. */
+    let p: number | null = null;
+    let goal = 0;
     let frame = 0;
     let last = 0;
 
@@ -58,8 +59,9 @@ export function PortraitFlight() {
       const flier = ref.current;
       const from = document.querySelector<HTMLElement>('.hero__portrait');
       const to = document.querySelector<HTMLElement>('.about__portrait');
+      const section = document.getElementById('about');
       const quote = to?.parentElement;
-      if (!flier || !from || !to || !quote) return;
+      if (!flier || !from || !to || !section || !quote) return;
       // whether the quote has slid over to make room for the photo (see .quote-card__text)
       const makeRoom = (open: boolean) => {
         if (open) delete quote.dataset.room;
@@ -69,38 +71,36 @@ export function PortraitFlight() {
       if (!window.matchMedia(FLIGHT_QUERY).matches) return makeRoom(true), set('off');
       if (prefersReducedMotion()) return makeRoom(true), set('still');
 
-      const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const s = section.getBoundingClientRect();
+      const showing = (Math.min(s.bottom, vh) - Math.max(s.top, 0)) / Math.min(s.height, vh);
+      if (showing >= LAND_AT) goal = 1;
+      else if (showing < RETURN_AT) goal = 0;
+
+      // the first time through, start where the page already is, without flying
+      const dt = p === null ? Infinity : last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
+      p = p === null ? goal : goal > p ? Math.min(goal, p + dt / DURATION) : Math.max(goal, p - dt / DURATION);
+      last = now;
+      if (p !== goal) frame = requestAnimationFrame(tick);
+      else last = 0;
+
+      // the quote slides over on its own transition as the photo sets off, and back as it leaves
+      makeRoom(goal === 1);
+      if (p === 0) return set('hero');
+      if (p === 1) return set('landed');
+
+      // In page coordinates, not the screen's: the flier is absolutely positioned on the page, so it
+      // scrolls with the hero and the quote card if the page moves while it is on its way.
       const a = from.getBoundingClientRect();
       const b = to.getBoundingClientRect();
-
-      // landed once the About portrait's centre reaches the middle of the screen
-      const landAt = window.scrollY + b.top + b.height / 2 - vh / 2;
-      const target = landAt > 0 ? clamp(window.scrollY / landAt) : 1;
-
-      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
-      last = now;
-      shown = shown === null ? target : shown + (target - shown) * (1 - Math.exp(-dt / LAG));
-      if (Math.abs(target - shown) < 0.001) shown = target;
-      else frame = requestAnimationFrame(tick);
-      if (!frame) last = 0;
-
-      const p = shown;
-      makeRoom(p >= ROOM_AT);
-      if (p <= 0.002) return set('hero');
-      if (p >= 0.998) return set('landed');
-
-      // In page coordinates, not the screen's: the flier is absolutely positioned on the page, so at
-      // either end, resting on the hero or the quote card, the browser scrolls it with them itself.
-      // Placed from the screen, it would trail them by a frame whenever the page is scrolled fast.
       const sx = window.scrollX;
       const sy = window.scrollY;
       // the hero's ring is a box-shadow outside the photo; the flier draws it as its own padding
-      const ring = clamp(vw * 0.004, 4, 6);
+      const ring = clamp(window.innerWidth * 0.004, 4, 6);
       const start: Box = { x: sx + a.left - ring, y: sy + a.top - ring, w: a.width + ring * 2, h: a.height + ring * 2 };
       const end: Box = { x: sx + b.left, y: sy + b.top, w: b.width, h: b.height };
-      const t = easeInOut(p);
-      const box = lerpBox(start, end, t);
+
+      const box = lerpBox(start, end, easeInOut(p));
       // the frame changes over the second half, as it nears the card
       const land = easeInOut(clamp((p - 0.35) / 0.65));
 
@@ -109,20 +109,20 @@ export function PortraitFlight() {
       const paper = RING.map((c, i) => Math.round(lerp(c, PAPER[i], land))).join(',');
       const lifted = Math.sin(Math.PI * p);
 
-      const s = flier.style;
-      s.width = `${box.w}px`;
-      s.height = `${box.h}px`;
-      s.transform = `translate3d(${box.x}px, ${box.y}px, 0)`;
-      s.padding = `${pad}px`;
-      s.borderRadius = `${radius}px`;
-      s.backgroundColor = `rgb(${paper})`;
-      s.borderColor = `rgba(30, 58, 43, ${0.18 * land})`;
+      const st = flier.style;
+      st.width = `${box.w}px`;
+      st.height = `${box.h}px`;
+      st.transform = `translate3d(${box.x}px, ${box.y}px, 0)`;
+      st.padding = `${pad}px`;
+      st.borderRadius = `${radius}px`;
+      st.backgroundColor = `rgb(${paper})`;
+      st.borderColor = `rgba(30, 58, 43, ${0.18 * land})`;
       // the lift's shadow, giving way to the cards' as it lands
-      s.boxShadow =
+      st.boxShadow =
         `7px 7px 0 -1px rgba(30, 58, 43, ${0.1 * land}), ` +
         `0 24px 40px -28px rgba(20, 42, 31, ${0.45 * land}), ` +
         `0 ${30 * lifted}px ${50 * lifted}px -${18 * lifted}px rgba(20, 42, 31, ${0.45 * lifted})`;
-      s.setProperty('--inner-radius', `${Math.max(1, radius - pad)}px`);
+      st.setProperty('--inner-radius', `${Math.max(1, radius - pad)}px`);
       set('flying');
     };
 
