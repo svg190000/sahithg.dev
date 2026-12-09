@@ -5,8 +5,8 @@ import { clamp, prefersReducedMotion } from '../lib/motion';
 /** Below this width the bento stacks and there is no gutter to land in, so the photo stays put. */
 const FLIGHT_QUERY = '(min-width: 861px)';
 /**
- * The photo heads for About once About fills this much of the screen (or this much of itself is
- * showing, if it is shorter than the screen), and back to the hero once it drops below RETURN_AT.
+ * The photo heads for About once About's top has come this far up the screen (it fills this much
+ * of it), and back to the hero once it drops below RETURN_AT.
  * The gap between the two keeps it from flickering back and forth at the line.
  */
 const LAND_AT = 0.4;
@@ -72,10 +72,11 @@ export function PortraitFlight() {
       if (prefersReducedMotion()) return makeRoom(true), set('still');
 
       const vh = window.innerHeight;
-      const s = section.getBoundingClientRect();
-      const showing = (Math.min(s.bottom, vh) - Math.max(s.top, 0)) / Math.min(s.height, vh);
-      if (showing >= LAND_AT) goal = 1;
-      else if (showing < RETURN_AT) goal = 0;
+      // how much of the screen About has come up into, from its top; it stays 1 once About is
+      // past, so the photo stays in About as the page goes on down
+      const filled = (vh - section.getBoundingClientRect().top) / vh;
+      if (filled >= LAND_AT) goal = 1;
+      else if (filled < RETURN_AT) goal = 0;
 
       // the first time through, start where the page already is, without flying
       const dt = p === null ? Infinity : last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
