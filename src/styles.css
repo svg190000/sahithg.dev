@@ -779,35 +779,6 @@ img {
   .nav__list { opacity: 1; }
 }
 
-/* Section counter */
-.section-count {
-  position: fixed;
-  right: var(--pad);
-  bottom: 1.2rem;
-  z-index: 60;
-  margin: 0;
-  padding: 0.55rem 0.9rem 0.3rem;
-  border-radius: 2px;
-  background: var(--oat);
-  font-size: 1.5rem;
-  font-weight: 300;
-  line-height: 1;
-  color: var(--forest);
-  transition: color 0.4s, background 0.4s, opacity 0.4s;
-}
-.section-count small {
-  margin-left: 0.35rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  opacity: 0.6;
-}
-.section-count.is-dark { color: var(--oat); background: var(--forest); }
-.section-count.is-hidden { opacity: 0; }
-
-@media (max-width: 900px) {
-  .section-count { display: none; }
-}
-
 /* ==========================================================================
    Shared typography
    ========================================================================== */
@@ -2904,9 +2875,6 @@ img {
 }
 .contact .section-title h2 {
   margin: 0 auto;
-}
-.contact .eyebrow {
-  justify-content: center;
 }
 .contact__text {
   max-width: 36rem;

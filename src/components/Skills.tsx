@@ -60,7 +60,7 @@ export function Skills() {
   return (
     <section className="skills" id="skills">
       <div className="container">
-        <SectionTitle index="03" label="Skills" title="The tools I reach for." />
+        <SectionTitle title="The tools I reach for." />
 
         <div className="field-grid">
           {skills.map((c, i) => {

@@ -5,7 +5,6 @@ import { Hero } from '../components/Hero';
 import { Journey } from '../components/Journey';
 import { PortraitFlight } from '../components/PortraitFlight';
 import { Projects } from '../components/Projects';
-import { SectionNav } from '../components/SectionNav';
 import { Skills } from '../components/Skills';
 
 export function Home() {
@@ -21,7 +20,6 @@ export function Home() {
       </main>
       <PortraitFlight />
       <Footer />
-      <SectionNav />
     </>
   );
 }

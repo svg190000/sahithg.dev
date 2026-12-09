@@ -1,18 +1,12 @@
 import type { ReactNode } from 'react';
 import { Reveal } from './Reveal';
 
-type Props = { index: string; label: string; title: ReactNode };
+type Props = { title: ReactNode };
 
-export function SectionTitle({ index, label, title }: Props) {
+export function SectionTitle({ title }: Props) {
   return (
     <div className="section-title">
-      <Reveal variant="fade">
-        <p className="eyebrow">
-          <span>{index}</span>
-          <span>{label}</span>
-        </p>
-      </Reveal>
-      <Reveal variant="mask" delay={120}>
+      <Reveal variant="mask">
         <h2>{title}</h2>
       </Reveal>
     </div>

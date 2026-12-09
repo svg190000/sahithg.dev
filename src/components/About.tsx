@@ -81,7 +81,7 @@ export function About() {
   return (
     <section className="about" id="about">
       <div className="container">
-        <SectionTitle index="01" label="About" title="Hello, I’m Sahith." />
+        <SectionTitle title="Hello, I’m Sahith." />
 
         {/* A bento: every piece is a card, laid out on one twelve-column grid (see styles.css). */}
         <div className="bento">
