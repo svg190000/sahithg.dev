@@ -1,9 +1,12 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { Card } from '../components/Card';
+import { Chevron } from '../components/Chevron';
 import { Diagram } from '../components/Diagram';
 import { Footer } from '../components/Footer';
 import { Treeline } from '../components/Forest';
 import { Metric } from '../components/Metric';
 import { ProjectArt } from '../components/ProjectArt';
+import { ProjectDemo } from '../components/ProjectDemo';
 import { Reveal } from '../components/Reveal';
 import { projects, statusClass } from '../data/projects';
 
@@ -22,7 +25,7 @@ export function ProjectPage() {
           <div className="container project__hero-inner">
             <div>
               <Link to="/" state={{ scrollTo: 'projects' }} className="project__back">
-                ← All projects
+                <Chevron dir="left" /> All projects
               </Link>
               <Reveal variant="fade">
                 <p className="eyebrow">
@@ -37,8 +40,28 @@ export function ProjectPage() {
                 <p className="project__subtitle">{project.subtitle}</p>
                 <p className="project__summary">{project.summary}</p>
               </Reveal>
+              {project.live && (project.live.href || import.meta.env.DEV) && (
+                <Reveal delay={230}>
+                  <div className="project__actions">
+                    {project.live.href ? (
+                      <a className="btn btn--solid" href={project.live.href} target="_blank" rel="noreferrer">
+                        {project.live.label} <Chevron />
+                      </a>
+                    ) : (
+                      <span className="btn btn--slot" title="Set live.href in src/data/projects.ts">
+                        {project.live.label} (add URL)
+                      </span>
+                    )}
+                  </div>
+                </Reveal>
+              )}
               <Reveal delay={260}>
-                <Metric metric={project.metric} size="lg" />
+                <div className="project__metrics">
+                  <Metric metric={project.metric} size="lg" />
+                  {project.moreMetrics?.map((m) => (
+                    <Metric key={m.label} metric={m} size="lg" />
+                  ))}
+                </div>
               </Reveal>
             </div>
             <Reveal className="project__art" delay={150} variant="fade">
@@ -47,110 +70,121 @@ export function ProjectPage() {
           </div>
         </section>
 
-        <section className="project__meta container">
-          {[
-            ['Year', project.year],
-            ['Role', project.role],
-            ['Category', project.category],
-          ].map(([k, v], i) => (
-            <Reveal key={k} delay={i * 70}>
-              <span>{k}</span>
-              <strong>{v}</strong>
+        <section className="project__board container">
+          <div className="project__facts">
+            {(
+              [
+                ['Year', project.year],
+                ['Role', project.role],
+                ['Category', project.category],
+              ] as const
+            ).map(([k, v], i) => (
+              <Reveal key={k} delay={i * 70}>
+                <Card className="project__fact">
+                  <span>{k}</span>
+                  <strong>{v}</strong>
+                </Card>
+              </Reveal>
+            ))}
+            <Reveal delay={210}>
+              <Card className="project__fact">
+                <span>Status</span>
+                <strong>
+                  <span className={statusClass(project.status)}>{project.status}</span>
+                </strong>
+              </Card>
             </Reveal>
-          ))}
-          <Reveal delay={210}>
-            <span>Status</span>
-            <strong>
-              <span className={statusClass(project.status)}>{project.status}</span>
-            </strong>
-          </Reveal>
-        </section>
+          </div>
 
-        {project.diagram && (
-          <section className="project__diagram container">
-            <Reveal variant="fade">
-              <Diagram kind={project.diagram} />
-            </Reveal>
-          </section>
-        )}
+          <div className="project__grid">
+            {project.demo && project.demo.length > 0 && (
+              <Reveal className="project__demo" variant="fade">
+                <Card className="project__panel">
+                  <h2 className="project__h">See it running</h2>
+                  <ProjectDemo items={project.demo} />
+                </Card>
+              </Reveal>
+            )}
 
-        <section className="project__body container">
-          <div className="project__story">
-            <Reveal variant="fade">
-              <h2 className="project__h">The challenge</h2>
-              <p>{project.challenge}</p>
+            <Reveal className="project__challenge-wrap" variant="fade">
+              <Card className="project__challenge">
+                <h2 className="project__h">The challenge</h2>
+                <p>{project.challenge}</p>
+              </Card>
             </Reveal>
 
-            <Reveal variant="fade" delay={60}>
-              <h2 className="project__h">My approach</h2>
+            <Reveal className="project__highlights-wrap" delay={80}>
+              <Card className="project__panel">
+                <h2 className="project__h">Highlights</h2>
+                <ul className="project__highlights">
+                  {project.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              </Card>
             </Reveal>
-            <ol className="steps">
-              {project.approach.map((step, i) => (
-                <Reveal key={step.title} className="step" delay={i * 70}>
-                  <span className="step__n">{String(i + 1).padStart(2, '0')}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.detail}</p>
-                </Reveal>
-              ))}
-            </ol>
 
-            <Reveal variant="fade" delay={60}>
-              <h2 className="project__h">The impact</h2>
-              <p>{project.impact.summary}</p>
+            <Reveal className="project__approach" variant="fade" delay={40}>
+              <Card className="project__panel">
+                <h2 className="project__h">My approach</h2>
+                <ol className="steps">
+                  {project.approach.map((step, i) => (
+                    <li key={step.title} className="step">
+                      <span className="step__n">{String(i + 1).padStart(2, '0')}</span>
+                      <h3>{step.title}</h3>
+                      <p>{step.detail}</p>
+                    </li>
+                  ))}
+                </ol>
+              </Card>
             </Reveal>
-            {project.impact.shift && (
-              <Reveal delay={120}>
-                <div className="shift">
-                  <p className="shift__label">{project.impact.shift.label}</p>
-                  <div className="shift__pair">
-                    <div className="shift__side">
-                      <span>Before</span>
-                      <strong>{project.impact.shift.before}</strong>
+
+            <div className="project__side">
+              <Reveal delay={100}>
+                <Card className="project__panel">
+                  <h2 className="project__h">The impact</h2>
+                  <p>{project.impact.summary}</p>
+                  {project.impact.shift && (
+                    <div className="shift">
+                      <p className="shift__label">{project.impact.shift.label}</p>
+                      <div className="shift__pair">
+                        <div className="shift__side">
+                          <span>Before</span>
+                          <strong>{project.impact.shift.before}</strong>
+                        </div>
+                        <span className="shift__arrow">
+                          <Chevron />
+                        </span>
+                        <div className="shift__side shift__side--after">
+                          <span>After</span>
+                          <strong>{project.impact.shift.after}</strong>
+                        </div>
+                      </div>
                     </div>
-                    <span className="shift__arrow" aria-hidden="true">
-                      →
-                    </span>
-                    <div className="shift__side shift__side--after">
-                      <span>After</span>
-                      <strong>{project.impact.shift.after}</strong>
-                    </div>
-                  </div>
-                </div>
+                  )}
+                </Card>
+              </Reveal>
+              <Reveal delay={140}>
+                <Card className="project__panel">
+                  <h2 className="project__h">Tech stack</h2>
+                  <ul className="project__chips">
+                    {project.stack.map((s) => (
+                      <li key={s}>{s}</li>
+                    ))}
+                  </ul>
+                </Card>
+              </Reveal>
+            </div>
+
+            {project.diagram && (
+              <Reveal className="project__span" variant="fade" delay={60}>
+                <Card className="project__panel">
+                  <h2 className="project__h">How it fits together</h2>
+                  <Diagram kind={project.diagram} />
+                </Card>
               </Reveal>
             )}
           </div>
-
-          <aside className="project__aside">
-            <Reveal>
-              <h2 className="project__h">Highlights</h2>
-              <ul className="project__highlights">
-                {project.highlights.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
-            </Reveal>
-            <Reveal delay={100}>
-              <h2 className="project__h">Tech stack</h2>
-              <div className="chips">
-                {project.stack.map((s) => (
-                  <span key={s} className="chip">
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </Reveal>
-            {project.links && project.links.length > 0 && (
-              <Reveal delay={160}>
-                <div className="project__links">
-                  {project.links.map((l) => (
-                    <a key={l.href} className="btn btn--solid" href={l.href} target="_blank" rel="noreferrer">
-                      {l.label} ↗
-                    </a>
-                  ))}
-                </div>
-              </Reveal>
-            )}
-          </aside>
         </section>
 
         <Link to={`/work/${next.slug}`} className="project__next" data-surface="forest">
