@@ -3423,7 +3423,6 @@ img {
    Project page
    ========================================================================== */
 .project {
-  background: var(--bg);
   color: var(--fg);
 }
 .project__hero {
