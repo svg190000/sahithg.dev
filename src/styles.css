@@ -89,7 +89,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--oat);
+  /* linen paper: fine crossing threads, uneven along their length */
+  background: var(--oat) url("./assets/linen.webp");
   color: var(--forest-deep);
   font-family: var(--font);
   font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
@@ -899,7 +900,6 @@ img {
   flex-direction: column;
   overflow: hidden;
   isolation: isolate;
-  background: var(--bg);
   color: var(--fg);
 }
 
@@ -1126,7 +1126,6 @@ img {
 .about {
   position: relative;
   padding: var(--section-y) 0;
-  background: var(--bg);
   color: var(--fg);
 }
 /* The bento. One twelve-column grid; the quote stands tall on the left and the rest tile the
@@ -1755,7 +1754,6 @@ img {
 .projects {
   position: relative;
   padding: var(--section-y) 0;
-  background: var(--bg);
   color: var(--fg);
 }
 /* ==========================================================================
@@ -2238,7 +2236,6 @@ img {
    ========================================================================== */
 .skills {
   padding: var(--section-y) 0;
-  background: var(--bg);
   color: var(--fg);
 }
 .field-grid {
@@ -2613,7 +2610,6 @@ img {
    ========================================================================== */
 .journey {
   padding: var(--section-y) 0;
-  background: var(--oat);
   color: var(--fg);
 }
 /* The journey as a tree on its side: see components/Journey.tsx. The trunk runs across the
@@ -2869,7 +2865,6 @@ img {
 .contact {
   /* the only oversized gap left: the footer's treeline rises into it */
   padding: var(--section-y) 0 calc(var(--treeline-h) + var(--section-y));
-  background: var(--bg);
   color: var(--fg);
   text-align: center;
 }
