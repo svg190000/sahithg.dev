@@ -27,13 +27,7 @@ export function ProjectPage() {
               <Link to="/" state={{ scrollTo: 'projects' }} className="project__back">
                 <Chevron dir="left" /> All projects
               </Link>
-              <Reveal variant="fade">
-                <p className="eyebrow">
-                  <span>Project {String(index + 1).padStart(2, '0')}</span>
-                  <span>{project.category}</span>
-                </p>
-              </Reveal>
-              <Reveal variant="mask" delay={100}>
+              <Reveal variant="mask">
                 <h1 className="project__title">{project.title}</h1>
               </Reveal>
               <Reveal delay={200}>

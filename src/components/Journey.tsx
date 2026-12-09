@@ -153,7 +153,7 @@ export function Journey() {
   return (
     <section className="journey" id="journey">
       <div className="container">
-        <SectionTitle index="04" label="Journey" title="How I got here." />
+        <SectionTitle title="How I got here." />
 
         <div className={`growth ${grown ? 'is-grown' : ''}`} ref={wrap} style={{ '--grow': `${GROW}s` } as CSSProperties}>
           {geo && paths && (

@@ -89,7 +89,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--oat);
+  /* linen paper: fine crossing threads, uneven along their length */
+  background: var(--oat) url("./assets/linen.webp");
   color: var(--forest-deep);
   font-family: var(--font);
   font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
@@ -779,35 +780,6 @@ img {
   .nav__list { opacity: 1; }
 }
 
-/* Section counter */
-.section-count {
-  position: fixed;
-  right: var(--pad);
-  bottom: 1.2rem;
-  z-index: 60;
-  margin: 0;
-  padding: 0.55rem 0.9rem 0.3rem;
-  border-radius: 2px;
-  background: var(--oat);
-  font-size: 1.5rem;
-  font-weight: 300;
-  line-height: 1;
-  color: var(--forest);
-  transition: color 0.4s, background 0.4s, opacity 0.4s;
-}
-.section-count small {
-  margin-left: 0.35rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  opacity: 0.6;
-}
-.section-count.is-dark { color: var(--oat); background: var(--forest); }
-.section-count.is-hidden { opacity: 0; }
-
-@media (max-width: 900px) {
-  .section-count { display: none; }
-}
-
 /* ==========================================================================
    Shared typography
    ========================================================================== */
@@ -928,7 +900,6 @@ img {
   flex-direction: column;
   overflow: hidden;
   isolation: isolate;
-  background: var(--bg);
   color: var(--fg);
 }
 
@@ -1155,7 +1126,6 @@ img {
 .about {
   position: relative;
   padding: var(--section-y) 0;
-  background: var(--bg);
   color: var(--fg);
 }
 /* The bento. One twelve-column grid; the quote stands tall on the left and the rest tile the
@@ -1784,7 +1754,6 @@ img {
 .projects {
   position: relative;
   padding: var(--section-y) 0;
-  background: var(--bg);
   color: var(--fg);
 }
 /* ==========================================================================
@@ -2267,7 +2236,6 @@ img {
    ========================================================================== */
 .skills {
   padding: var(--section-y) 0;
-  background: var(--bg);
   color: var(--fg);
 }
 .field-grid {
@@ -2642,7 +2610,6 @@ img {
    ========================================================================== */
 .journey {
   padding: var(--section-y) 0;
-  background: var(--oat);
   color: var(--fg);
 }
 /* The journey as a tree on its side: see components/Journey.tsx. The trunk runs across the
@@ -2898,15 +2865,11 @@ img {
 .contact {
   /* the only oversized gap left: the footer's treeline rises into it */
   padding: var(--section-y) 0 calc(var(--treeline-h) + var(--section-y));
-  background: var(--bg);
   color: var(--fg);
   text-align: center;
 }
 .contact .section-title h2 {
   margin: 0 auto;
-}
-.contact .eyebrow {
-  justify-content: center;
 }
 .contact__text {
   max-width: 36rem;
@@ -3460,7 +3423,6 @@ img {
    Project page
    ========================================================================== */
 .project {
-  background: var(--bg);
   color: var(--fg);
 }
 .project__hero {

@@ -22,8 +22,6 @@ export function Contact() {
     <section className="contact" id="contact">
       <div className="container">
         <SectionTitle
-          index="05"
-          label="Contact"
           title={
             <>
               Let’s grow something <em>together.</em>

@@ -18,7 +18,7 @@ export function Projects() {
   return (
     <section className="projects" id="projects">
       <div className="container">
-        <SectionTitle index="02" label="Projects" title="Things I’ve built." />
+        <SectionTitle title="Things I’ve built." />
 
         <Reveal variant="fade" className="projects__stage">
           <article className="feat">
